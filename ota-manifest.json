@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Splash screen opaco desde el frame 0 sin mostrar nunca la pantalla principal antes"
+                      "Eliminada la pantalla negra previa al abrir el APK (fondo degradado Zafiro/Perla desde frame 0)"
                   ],
-    "versionName":  "3.9.4-mesa",
-    "buildId":  "20261231-092908",
-    "notes":  "Splash screen opaco desde el frame 0 sin mostrar nunca la pantalla principal antes",
+    "versionName":  "3.9.5-mesa",
+    "buildId":  "20261231-093218",
+    "notes":  "Eliminada la pantalla negra previa al abrir el APK (fondo degradado Zafiro/Perla desde frame 0)",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T09:29:08.8524941-05:00"
+    "updatedAt":  "2026-12-31T09:32:18.0751568-05:00"
 }

@@ -1,15 +1,15 @@
 {
-  "versionCode": 385,
-  "versionName": "3.8.5",
+  "versionCode": 395,
+  "versionName": "3.9.5",
   "minSupportedVersion": 100,
   "apkUrl": "https://ari-gastos.pages.dev/ARI-Control.apk",
   "releaseDate": "2026-12-31",
   "forceUpdate": false,
-  "title": "Nueva Versión 3.8.5 Disponible",
+  "title": "Nueva Versión 3.9.5 Disponible",
   "changelog": [
-    "Corregida la codificación UTF-8 en las notificaciones push nativas de Android (tildes, símbolos y separadores limpios)",
-    "Notificaciones push nativas en segundo plano incluso con la app cerrada",
-    "Eliminado el aviso de 'Conexión restablecida' al volver a entrar a la app",
-    "Barra de estado Edge-to-Edge 100% integrada"
+    "Eliminada la pantalla negra previa al abrir el APK: degradado Zafiro/Perla nativo desde el primer frame",
+    "Splash screen 100% fluido sin tropiezos iniciales ni parpadeo de la pantalla principal",
+    "Cálculo exacto de Solo Interés y tarjetas cuadradas sin scroll horizontal",
+    "Notificaciones push nativas en segundo plano con UTF-8 limpio"
   ]
 }

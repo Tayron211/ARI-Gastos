@@ -57,7 +57,8 @@ public class MainActivity extends Activity {
         CobrosAlarmReceiver.scheduleNext(this, 15L * 60L * 1000L);
 
         webView = new WebView(this);
-        webView.setBackgroundColor(initColor);
+        // Transparent WebView during initial load so the native Zafiro/Perla gradient shows with zero black flash
+        webView.setBackgroundColor(isLight ? Color.parseColor("#e4edf3") : Color.parseColor("#1a2b46"));
         webView.setFitsSystemWindows(false);
         setContentView(webView);
         try {

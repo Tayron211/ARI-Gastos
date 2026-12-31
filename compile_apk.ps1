@@ -41,8 +41,8 @@ Write-Host ">>> Enlazando recursos con aapt2 link..."
     --manifest "$ANDROID_DIR\AndroidManifest.xml" `
     --min-sdk-version 21 `
     --target-sdk-version 34 `
-    --version-code 385 `
-    --version-name "3.8.5" `
+    --version-code 395 `
+    --version-name "3.9.5" `
     --java "$buildDir\gen" `
     --auto-add-overlay `
     "$buildDir\compiled_res\res.zip"

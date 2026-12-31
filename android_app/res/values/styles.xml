@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AriEdgeToEdgeTheme" parent="@android:style/Theme.NoTitleBar">
-        <item name="android:windowBackground">#101114</item>
+        <item name="android:windowBackground">@drawable/splash_launch_bg</item>
         <item name="android:fitsSystemWindows">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
