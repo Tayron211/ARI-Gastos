@@ -132,6 +132,12 @@ const ExpensesModule = {
     const emptyState = document.getElementById('expenses-empty-state');
     const filtered = this.getFilteredExpenses();
 
+    // Always keep sidebar Gastos badge in sync with real count for active currency
+    const expBadge = document.getElementById('badge-count-expenses');
+    if (expBadge) {
+      expBadge.textContent = Storage.getExpenses().filter(e => e.currency === this.currentCurrency).length;
+    }
+
     // Summary totals for active currency
     const totals = this.calculateTotals();
     const isFiltered = (this.currentFilter.month !== 'ALL' || this.currentFilter.category !== 'ALL' || this.currentFilter.search !== '');

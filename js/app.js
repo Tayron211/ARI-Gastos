@@ -53,6 +53,8 @@ const App = {
       else if (path.includes('report')) this.switchTab('reports');
       else this.refreshDashboard();
     }
+    // Always sync sidebar & dock counts even when landing directly on gastos.html / prestamos.html / conversor.html
+    this.refreshDashboard();
 
     // Dismiss Splash Screen smoothly after brief delay
     this.dismissSplashScreen();

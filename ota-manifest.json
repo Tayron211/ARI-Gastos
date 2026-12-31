@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Arranque instantáneo desde caché local (Stale-While-Revalidate) y SVG inline en splash.js"
+                      "Corregido el contador del badge de Gastos en la barra lateral al abrir cualquier vista"
                   ],
-    "versionName":  "3.9.6-mesa",
-    "buildId":  "20261231-101230",
-    "notes":  "Arranque instantáneo desde caché local (Stale-While-Revalidate) y SVG inline en splash.js",
+    "versionName":  "3.9.7-mesa",
+    "buildId":  "20261231-101631",
+    "notes":  "Corregido el contador del badge de Gastos en la barra lateral al abrir cualquier vista",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T10:12:30.2807285-05:00"
+    "updatedAt":  "2026-12-31T10:16:31.5895456-05:00"
 }
