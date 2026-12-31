@@ -39,6 +39,8 @@
 
   const pal = isLight ? PALETTES.pearl : PALETTES.sapphire;
   splash.classList.toggle('is-light', isLight);
+  // Immediately paint opaque backdrop so main app NEVER flashes before canvas starts
+  splash.style.background = `linear-gradient(145deg, ${pal.bg1} 0%, ${pal.bg2} 52%, ${pal.bg3} 100%)`;
 
   // Clean any old CSS layers
   splash.querySelectorAll('.sp-bg, .sp-layer, #splash-vector-mark, #splash-canvas').forEach(el => el.remove());
@@ -291,6 +293,10 @@
 
     // 2. Spiral fragmentation (ENTRANCE then SYMMETRIC REVERSE EXIT)
     const isExiting = t >= T_EXIT_START;
+    if (isExiting && splash.style.background !== 'transparent') {
+      splash.style.background = 'transparent';
+      document.body.classList.remove('splash-active');
+    }
     const shardVis = isExiting
       ? (1 - exitP)
       : (1 - clamp((t - 1.72) / 0.48, 0, 1));

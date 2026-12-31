@@ -3109,6 +3109,30 @@ body {
   transform: translate3d(0, -32px, 0);
 }
 
+/* Guarantee opaque splash cover from frame 0 (never flash main app before splash) */
+#app-splash-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  background: linear-gradient(145deg, #152038 0%, #1f3354 52%, #194552 100%);
+}
+
+[data-theme="light"] #app-splash-screen,
+#app-splash-screen.is-light {
+  background: linear-gradient(145deg, #f8fafc 0%, #e4edf3 52%, #d0e0ea 100%);
+}
+
+body.splash-active .app-container,
+body.splash-active .mobile-liquid-dock {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.app-container,
+.mobile-liquid-dock {
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Keep #splash-canvas cleanly positioned full-screen */
 #splash-canvas {
   position: absolute;

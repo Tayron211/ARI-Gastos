@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Splash screen sin tropiezos iniciales (arranque tras parseo + App.init en Acto 2 + defer)"
+                      "Splash screen opaco desde el frame 0 sin mostrar nunca la pantalla principal antes"
                   ],
-    "versionName":  "3.9.3-mesa",
-    "buildId":  "20261231-092601",
-    "notes":  "Splash screen sin tropiezos iniciales (arranque tras parseo + App.init en Acto 2 + defer)",
+    "versionName":  "3.9.4-mesa",
+    "buildId":  "20261231-092908",
+    "notes":  "Splash screen opaco desde el frame 0 sin mostrar nunca la pantalla principal antes",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T09:26:01.7412347-05:00"
+    "updatedAt":  "2026-12-31T09:29:08.8524941-05:00"
 }
