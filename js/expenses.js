@@ -196,40 +196,33 @@ const ExpensesModule = {
 
     container.innerHTML = filtered.map(item => {
       const catInfo = Utils.getCategoryInfo(item.category);
+      const methodLabel = this.escapeHTML(item.paymentMethod || 'No especificado');
       return `
-        <tr>
-          <td>
-            <div style="font-weight: 600; color: var(--text-primary);">${this.escapeHTML(item.title)}</div>
-            ${item.notes ? `<div style="font-size: 0.76rem; color: var(--text-muted);">${this.escapeHTML(item.notes)}</div>` : ''}
-          </td>
-          <td>
-            <span class="category-badge">
-              <span class="cat-badge-icon">${catInfo.icon}</span>
-              <span>${this.escapeHTML(item.category)}</span>
-            </span>
-          </td>
-          <td>
-            <span style="font-size: 0.82rem; color: var(--text-secondary);">
-              ${item.paymentMethod || 'No especificado'}
-            </span>
-          </td>
-          <td style="color: var(--text-secondary); font-size: 0.85rem;">
-            ${Utils.formatDate(item.date)}
-          </td>
-          <td style="font-family: var(--font-heading); font-weight: 700; font-size: 1rem; color: var(--text-rose);">
-            ${Utils.formatCurrency(item.amount, item.currency)}
-          </td>
-          <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 6px;">
-              <button class="btn btn-secondary btn-icon btn-sm" title="Editar" onclick="ExpensesModule.openEditModal('${item.id}')">
+        <article class="expense-bank-card">
+          <div class="ebc-top">
+            <div class="ebc-icon" aria-hidden="true">${catInfo.icon}</div>
+            <div class="ebc-info">
+              <div class="ebc-title">${this.escapeHTML(item.title)}</div>
+              ${item.notes ? `<div class="ebc-note">${this.escapeHTML(item.notes)}</div>` : ''}
+            </div>
+            <div class="ebc-amount">- ${Utils.formatCurrency(item.amount, item.currency)}</div>
+          </div>
+          <div class="ebc-bottom">
+            <div class="ebc-meta">
+              <span class="ebc-pill ebc-pill-cat">${this.escapeHTML(item.category)}</span>
+              <span class="ebc-pill">${methodLabel}</span>
+              <span class="ebc-pill">${Utils.formatDate(item.date)}</span>
+            </div>
+            <div class="ebc-actions">
+              <button class="btn btn-secondary btn-icon btn-sm" type="button" title="Editar" aria-label="Editar gasto" onclick="ExpensesModule.openEditModal('${item.id}')">
                 <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
               </button>
-              <button class="btn btn-danger-ghost btn-icon btn-sm" title="Eliminar" onclick="ExpensesModule.deleteExpense('${item.id}')">
+              <button class="btn btn-danger-ghost btn-icon btn-sm" type="button" title="Eliminar" aria-label="Eliminar gasto" onclick="ExpensesModule.deleteExpense('${item.id}')">
                 <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             </div>
-          </td>
-        </tr>
+          </div>
+        </article>
       `;
     }).join('');
   },

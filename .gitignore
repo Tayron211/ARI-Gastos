@@ -13,4 +13,5 @@ Thumbs.db
 android_app/build/
 android_app/assets/
 *.idsig
+release.keystore
 

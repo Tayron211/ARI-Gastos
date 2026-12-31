@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 140 288 232" width="288" height="232" fill="none">
+  <defs>
+    <linearGradient id="ariExactGrad" x1="116" y1="368" x2="395" y2="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="52%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <!-- Exact vectorized A + ascending arrow traced from icons/icon-512.png -->
+  <path d="M116 368 L222 144 L273 144 L299 200 L269 240 L248 195 L209 282 L259 282 L338 180 L321 165 L395 145 L387 222 L368 204 L276 319 L192 319 L170 368 Z" fill="url(#ariExactGrad)"/>
+  <path d="M335 277 L378 368 L324 368 L304 319 Z" fill="url(#ariExactGrad)"/>
+</svg>

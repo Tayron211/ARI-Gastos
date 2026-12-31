@@ -989,46 +989,42 @@ const LoansModule = {
       `;
     } else {
       html += `
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Deudor</th>
-                <th>Pagos</th>
-                <th>Cobrado en Solo Interés</th>
-                <th>Cuotas</th>
-                <th>Debe Ahora</th>
-                <th style="text-align: right;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${loansWithIntOnly.map(l => `
-                <tr>
-                  <td>
-                    <strong style="color: var(--text-primary);">${this.escapeHTML(l.clientName)}</strong>
-                    <div style="font-size: 0.72rem; color: var(--text-muted);">
-                      Último: ${l.lastInterestOnlyPayment ? `${Utils.formatDate(l.lastInterestOnlyPayment.date)} (${Utils.formatCurrency(l.lastInterestOnlyPayment.amount, l.currency)})` : '-'}
-                    </div>
-                  </td>
-                  <td><span class="status-badge interest-only-badge">${l.interestOnlyCount}x</span></td>
-                  <td style="font-family: var(--font-heading); font-weight: 700; color: var(--text-amber);">
-                    + ${Utils.formatCurrency(l.interestOnlyPaid, l.currency)}
-                  </td>
-                  <td><span class="status-badge in-progress">${l.paidInstallments}/${l.totalInstallments}</span></td>
-                  <td style="font-family: var(--font-heading); font-weight: 700; color: var(--text-rose);">
-                    ${Utils.formatCurrency(l.remainingAmount, l.currency)}
-                  </td>
-                  <td style="text-align: right;">
-                    <div style="display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;">
-                      <button class="btn btn-aqua-glow btn-sm" onclick="LoansModule.openQuickPayModal('${l.id}', 'INSTALLMENT')">Cobrar Cuota</button>
-                      <button class="btn btn-interest-glass btn-sm" onclick="LoansModule.openQuickPayModal('${l.id}', 'INTEREST_ONLY')">+ Solo Interés</button>
-                      <button class="btn btn-secondary btn-sm" onclick="LoansModule.openHistoryModal('${l.id}')">Historial</button>
-                    </div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div class="interest-only-cards-grid">
+          ${loansWithIntOnly.map(l => {
+        const lastText = l.lastInterestOnlyPayment
+          ? `${Utils.formatDate(l.lastInterestOnlyPayment.date)} (${Utils.formatCurrency(l.lastInterestOnlyPayment.amount, l.currency)})`
+          : 'Sin fecha';
+        return `
+              <article class="interest-only-card">
+                <div class="ioc-top">
+                  <div class="ioc-title-wrap">
+                    <div class="ioc-name">${this.escapeHTML(l.clientName)}</div>
+                    <div class="ioc-last">Último: ${lastText}</div>
+                  </div>
+                  <span class="status-badge interest-only-badge">${l.interestOnlyCount}x Solo Interés</span>
+                </div>
+                <div class="ioc-metrics">
+                  <div class="ioc-metric">
+                    <span>Cobrado Int.</span>
+                    <strong class="ioc-val-amber">+ ${Utils.formatCurrency(l.interestOnlyPaid, l.currency)}</strong>
+                  </div>
+                  <div class="ioc-metric">
+                    <span>Cuotas</span>
+                    <strong class="ioc-val-accent">${l.paidInstallments} / ${l.totalInstallments}</strong>
+                  </div>
+                  <div class="ioc-metric">
+                    <span>Debe Ahora</span>
+                    <strong class="ioc-val-rose">${Utils.formatCurrency(l.remainingAmount, l.currency)}</strong>
+                  </div>
+                </div>
+                <div class="ioc-actions">
+                  <button type="button" class="btn btn-aqua-glow btn-sm" onclick="LoansModule.openQuickPayModal('${l.id}', 'INSTALLMENT')">✓ Cobrar Cuota</button>
+                  <button type="button" class="btn btn-interest-glass btn-sm" onclick="LoansModule.openQuickPayModal('${l.id}', 'INTEREST_ONLY')">% + Solo Interés</button>
+                  <button type="button" class="btn btn-secondary btn-sm ioc-btn-full" onclick="LoansModule.openHistoryModal('${l.id}')">Ver Historial de Pagos</button>
+                </div>
+              </article>
+            `;
+      }).join('')}
         </div>
       `;
     }
@@ -1731,33 +1727,34 @@ const LoansModule = {
       }
 
       return `
-        <tr>
-          <td style="font-weight: 700;">Cuota #${s.installmentNumber}</td>
-          <td>${Utils.formatDate(s.dueDate)}</td>
-          <td style="font-family: var(--font-heading); font-weight: 700; color: var(--text-emerald);">${Utils.formatCurrency(s.amount, item.currency)}</td>
-          <td><span class="${pillClass}">${pillText}</span></td>
-          <td style="text-align: right;">
-            ${!s.isPaid ? `
-              <div style="display: inline-flex; gap: 4px;">
-                <button class="btn btn-aqua-glow btn-sm" style="padding: 4px 9px; font-size: 0.72rem;" onclick="App.closeModal('modal-schedule'); LoansModule.openQuickPayModal('${item.id}', 'INSTALLMENT')">
+        <article class="schedule-cuota-card ${s.isPaid ? 'is-paid' : ''}">
+          <div class="scc-top">
+            <div class="scc-left">
+              <strong class="scc-num">Cuota #${s.installmentNumber}</strong>
+              <span class="scc-date">${Utils.formatDate(s.dueDate)}</span>
+            </div>
+            <div class="scc-amount">${Utils.formatCurrency(s.amount, item.currency)}</div>
+          </div>
+          <div class="scc-bottom">
+            <span class="${pillClass}">${pillText}</span>
+            <div class="scc-actions">
+              ${!s.isPaid ? `
+                <button type="button" class="btn btn-aqua-glow btn-sm" onclick="App.closeModal('modal-schedule'); LoansModule.openQuickPayModal('${item.id}', 'INSTALLMENT')">
                   ${Utils.icon('check', 12)}
                   <span>Cuota</span>
                 </button>
-                <button class="btn btn-interest-glass btn-sm" style="padding: 4px 9px; font-size: 0.72rem;" onclick="App.closeModal('modal-schedule'); LoansModule.openQuickPayModal('${item.id}', 'INTEREST_ONLY')">
+                <button type="button" class="btn btn-interest-glass btn-sm" onclick="App.closeModal('modal-schedule'); LoansModule.openQuickPayModal('${item.id}', 'INTEREST_ONLY')">
                   ${Utils.icon('percent', 12)}
                   <span>Interés</span>
                 </button>
-              </div>
-            ` : `
-              <div style="display: inline-flex; align-items: center; gap: 6px;">
-                <span style="color: var(--text-emerald); display: inline-flex; align-items: center;" title="Cuota pagada">${Utils.icon('check', 15)}</span>
-                <button class="btn btn-danger-ghost btn-sm" style="padding: 3px 8px; font-size: 0.7rem;" onclick="LoansModule.undoScheduleCuota('${item.id}', ${s.installmentNumber})" title="Revertir Cuota #${s.installmentNumber}">
+              ` : `
+                <button type="button" class="btn btn-danger-ghost btn-sm" onclick="LoansModule.undoScheduleCuota('${item.id}', ${s.installmentNumber})" title="Revertir Cuota #${s.installmentNumber}">
                   <span>Revertir</span>
                 </button>
-              </div>
-            `}
-          </td>
-        </tr>
+              `}
+            </div>
+          </div>
+        </article>
       `;
     }).join('');
 
@@ -1879,12 +1876,20 @@ const LoansModule = {
     App.openModal('modal-receipt');
   },
 
-  sendWhatsAppReminder(loanId, type = 'friendly') {
+  async sendWhatsAppReminder(loanId, type = 'friendly') {
     const item = this.getLoansWithMetrics().find(x => x.id === loanId);
     if (!item) return;
 
     if (!item.clientPhone) {
-      const phoneInput = prompt(`Ingresa el número de WhatsApp para ${item.clientName} (ej. 987654321):`);
+      const phoneInput = await Utils.promptModal({
+        title: 'WhatsApp del Cliente',
+        subtitle: `Guardar número para ${item.clientName}`,
+        label: 'Número de celular (Perú)',
+        placeholder: '987654321',
+        inputType: 'tel',
+        prefix: '+51',
+        confirmText: 'Guardar y abrir WhatsApp'
+      });
       if (!phoneInput) return;
       item.clientPhone = phoneInput.trim();
       const loans = Storage.getLoans();
@@ -1918,11 +1923,19 @@ const LoansModule = {
     if (url) window.open(url, '_blank', 'noopener,noreferrer');
   },
 
-  sendWhatsAppReceipt(data) {
+  async sendWhatsAppReceipt(data) {
     if (!data) return;
     let phone = data.clientPhone;
     if (!phone) {
-      phone = prompt(`Ingresa el número de WhatsApp para enviar el recibo a ${data.clientName}:`);
+      phone = await Utils.promptModal({
+        title: 'Enviar Recibo por WhatsApp',
+        subtitle: `Destinatario: ${data.clientName}`,
+        label: 'Número de celular (Perú)',
+        placeholder: '987654321',
+        inputType: 'tel',
+        prefix: '+51',
+        confirmText: 'Abrir WhatsApp'
+      });
       if (!phone) return;
     }
 
@@ -2079,13 +2092,20 @@ const LoansModule = {
     App.refreshDashboard();
   },
 
-  reopenLoan(loanId) {
+  async reopenLoan(loanId) {
     const loans = Storage.getLoans();
     const index = loans.findIndex(x => x.id === loanId);
     if (index === -1) return;
 
     const loan = loans[index];
-    const input = prompt(`Ingresa el número de cuotas pagadas (de 0 a ${loan.totalInstallments}):`, String(Math.max(0, loan.totalInstallments - 1)));
+    const input = await Utils.promptModal({
+      title: 'Ajustar Cuotas Pagadas',
+      subtitle: `${loan.clientName || loan.entity || 'Cliente'} · Total: ${loan.totalInstallments} cuotas`,
+      label: `Número de cuotas pagadas (0 a ${loan.totalInstallments})`,
+      defaultValue: String(Math.max(0, loan.totalInstallments - 1)),
+      inputType: 'number',
+      confirmText: 'Guardar ajuste'
+    });
     if (input === null) return;
 
     const num = parseInt(input, 10);

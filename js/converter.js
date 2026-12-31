@@ -349,10 +349,23 @@ const ConverterModule = {
     const eurSale = (this.eurRates && this.eurRates.venta) ? this.eurRates.venta.toFixed(3) : '3.989';
 
     tickerText.innerHTML = `
-      <span style="display:inline-flex; align-items:center; background:#ffffff; padding:1px 4px; border-radius:3px; vertical-align:middle; margin-right:5px; box-shadow:0 1px 2px rgba(0,0,0,0.06);">
-        <img src="./icons/bcp-logo.svg" alt="BCP" style="height:9px; width:auto; display:block;" />
+      <span class="bcp-ticker-wrap">
+        <span class="bcp-ticker-logo">
+          <img src="./icons/bcp-logo.svg" alt="BCP" />
+        </span>
+        <span class="bcp-ticker-sep"></span>
+        <span class="bcp-ticker-group">
+          <strong class="bcp-ticker-cur">USD</strong>
+          <span class="bcp-ticker-kv"><em class="is-buy">C</em> S/ ${usdBuy}</span>
+          <span class="bcp-ticker-kv"><em class="is-sell">V</em> S/ ${usdSale}</span>
+        </span>
+        <span class="bcp-ticker-sep"></span>
+        <span class="bcp-ticker-group">
+          <strong class="bcp-ticker-cur">EUR</strong>
+          <span class="bcp-ticker-kv"><em class="is-buy">C</em> S/ ${eurBuy}</span>
+          <span class="bcp-ticker-kv"><em class="is-sell">V</em> S/ ${eurSale}</span>
+        </span>
       </span>
-      <strong>Dólar:</strong> C S/ ${usdBuy} &bull; V S/ ${usdSale} &nbsp;<span style="color:var(--border-color);">&bull;</span>&nbsp; <strong>Euro:</strong> C S/ ${eurBuy} &bull; V S/ ${eurSale}
     `;
   },
 

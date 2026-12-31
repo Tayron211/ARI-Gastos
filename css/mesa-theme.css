@@ -1,0 +1,3727 @@
+/* ==========================================================================
+   ARI-CONTROL — MESA OPERATIVA DESIGN SYSTEM (v3.0)
+   - Quiet graphite neutral surfaces (zero rainbow saturation)
+   - Subtle, eye-safe contrast in both Dark & Light modes
+   - Centered modal windows on BOTH Desktop & Mobile
+   - Sliding pill transitions + soft fade between sections
+   - Refined frosted glass / blur on chrome & floating panels
+   - Top-right Notification Center + OTA update banner
+   - Splash #5: Coreografía en Dos Actos (Alta Relojería)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --ease-mesa: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+  --dur-slide: 340ms;
+
+  /* Neutral Graphite Ramp — Dark */
+  --bg-primary: #101114;
+  --bg-secondary: #17191e;
+  --bg-tertiary: #1e2128;
+  --bg-elevated: #262a33;
+  --card-bg: #17191e;
+  --card-bg-hover: #1c1f26;
+
+  /* Frosted Glass (subtle, quiet) */
+  --menu-glass-bg: rgba(19, 21, 26, 0.80);
+  --menu-glass-border: rgba(255, 255, 255, 0.09);
+  --menu-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Hairlines */
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-aqua: rgba(112, 128, 181, 0.38);
+
+  /* Typography Roles (WCAG AA+) */
+  --text-primary: #ededee;
+  --text-secondary: #b4b7c0;
+  --text-muted: #8c909c;
+
+  /* Single Desaturated Accent: Slate Indigo + Ivory primary button */
+  --accent-primary: #7080b5;
+  --accent-indigo: #8d9bc9;
+  --accent-aqua: #7080b5;
+  --accent-aqua-bright: #97a5d4;
+  --accent-soft: rgba(112, 128, 181, 0.16);
+  --btn-primary-bg: #2f4378;
+  --btn-primary-fg: #ffffff;
+
+  /* Toned-down Semantic Accents */
+  --accent-emerald: #59a482;
+  --accent-amber: #c79a52;
+  --accent-rose: #c96d77;
+  --accent-purple: #8d9bc9;
+  --accent-blue: #7080b5;
+
+  /* High-Contrast Semantic Ink (Dark) */
+  --text-aqua: #a3b1de;
+  --text-emerald: #6eb997;
+  --text-amber: #d8ae68;
+  --text-rose: #dc8690;
+  --text-indigo: #a3b1de;
+
+  /* Geometry */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+
+  /* Fonts */
+  --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Restrained shadows */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.34);
+  --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.52);
+}
+
+/* ==========================================================================
+   LIGHT THEME — MESA OPERATIVA (Calm Neutral Stone & Crisp White)
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f3f4f6;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #eceef2;
+  --bg-elevated: #e2e5eb;
+  --card-bg: #ffffff;
+  --card-bg-hover: #fafbfc;
+
+  --menu-glass-bg: rgba(255, 255, 255, 0.86);
+  --menu-glass-border: rgba(17, 19, 24, 0.09);
+  --menu-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --border-color: rgba(17, 19, 24, 0.11);
+  --border-subtle: rgba(17, 19, 24, 0.06);
+  --border-aqua: rgba(62, 78, 136, 0.34);
+
+  --text-primary: #111318;
+  --text-secondary: #3f444f;
+  --text-muted: #5e6470;
+
+  --accent-primary: #3e4e88;
+  --accent-indigo: #3e4e88;
+  --accent-aqua: #3e4e88;
+  --accent-aqua-bright: #324070;
+  --accent-soft: rgba(62, 78, 136, 0.10);
+  --btn-primary-bg: #253663;
+  --btn-primary-fg: #ffffff;
+
+  --accent-emerald: #266a4c;
+  --accent-amber: #895f1e;
+  --accent-rose: #953844;
+
+  --text-aqua: #324070;
+  --text-emerald: #205c41;
+  --text-amber: #7a5216;
+  --text-rose: #862f3a;
+  --text-indigo: #324070;
+
+  --shadow-sm: 0 1px 3px rgba(17, 19, 24, 0.06);
+  --shadow-md: 0 6px 18px rgba(17, 19, 24, 0.08);
+  --shadow-lg: 0 20px 44px rgba(17, 19, 24, 0.16);
+}
+
+/* ==========================================================================
+   BASE CANVAS & NUMERIC CLARITY
+   ========================================================================== */
+body {
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(circle at 50% -10%, rgba(112, 128, 181, 0.09) 0%, transparent 46%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  transition: background-color 0.25s var(--ease-mesa), color 0.25s var(--ease-mesa);
+}
+
+[data-theme="light"] body {
+  background-image: radial-gradient(circle at 50% -10%, rgba(62, 78, 136, 0.05) 0%, transparent 44%);
+}
+
+.stat-val,
+.strip-kpi-val,
+.daily-kpi-val,
+.sim-kpi-val,
+.converter-result-amount,
+.data-table td,
+.nav-badge,
+.badge-pill,
+#agenda-kpi-expected,
+#agenda-kpi-collected,
+#agenda-kpi-pending,
+#expense-total-active,
+#bcp-usd-buy,
+#bcp-usd-sale,
+#bcp-eur-buy,
+#bcp-eur-sale {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fix BCP Capsule (replaces broken --bg-card & hardcoded rgba(15,23,42,0.03)) */
+.bcp-live-capsule {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.bcp-rate-card {
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+/* ==========================================================================
+   SIDEBAR & SLIDING PILL NAVIGATION
+   ========================================================================== */
+.sidebar {
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-right: 1px solid var(--menu-glass-border);
+  box-shadow: var(--menu-glass-highlight);
+}
+
+.brand-icon {
+  width: 50px !important;
+  height: 40px !important;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+.brand-icon img,
+.brand-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-info h1,
+.brand-wordmark-live {
+  position: relative;
+  font-family: 'Sora', 'Space Grotesk', sans-serif !important;
+  font-size: 1.06rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+
+/* Subtle live market pulse line under Ari-Control (100% GPU translate3d, zero repaint!) */
+.brand-wordmark-live {
+  overflow-x: hidden;
+  padding-top: 2px;
+}
+
+.brand-wordmark-live::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 55%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.78) 40%, rgba(6, 182, 212, 0.9) 65%, transparent 100%);
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+  animation: bwPulseLineGPU 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes bwPulseLineGPU {
+  0%   { transform: translate3d(-110%, 0, 0); opacity: 0; }
+  18%  { opacity: 0.9; }
+  82%  { opacity: 0.9; }
+  100% { transform: translate3d(210%, 0, 0); opacity: 0; }
+}
+
+.bw-text {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.bw-char,
+.bw-dash {
+  display: inline-block;
+  will-change: transform, color;
+  animation: bwLetterFloat 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+
+.bw-dash {
+  color: var(--text-aqua);
+  padding: 0 1px;
+}
+
+@keyframes bwLetterFloat {
+  0%, 72%, 100% {
+    transform: translate3d(0, 0, 0);
+    color: var(--text-primary);
+  }
+  84% {
+    transform: translate3d(0, -1.8px, 0);
+    color: var(--text-aqua);
+  }
+}
+
+.bw-glyph-window {
+  display: inline-block;
+  box-sizing: content-box;
+  height: 24px;
+  line-height: 24px;
+  min-width: 32px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  vertical-align: middle;
+}
+
+.bw-glyph-track {
+  display: flex;
+  flex-direction: column;
+  animation: bwTickerRoll 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.bw-g {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  line-height: 1;
+}
+
+.bw-g.g-pen { color: var(--text-emerald); }
+.bw-g.g-pct { color: var(--text-amber); }
+.bw-g.g-eur { color: var(--text-aqua); }
+.bw-g.g-usd { color: var(--text-primary); }
+.bw-g.g-up  { color: var(--text-emerald); }
+
+@keyframes bwTickerRoll {
+  0%, 14%   { transform: translate3d(0, 0%, 0); }
+  20%, 34%  { transform: translate3d(0, -16.666%, 0); }
+  40%, 54%  { transform: translate3d(0, -33.333%, 0); }
+  60%, 74%  { transform: translate3d(0, -50%, 0); }
+  80%, 94%  { transform: translate3d(0, -66.666%, 0); }
+  100%      { transform: translate3d(0, -83.333%, 0); }
+}
+
+/* ==========================================================================
+   CRONOGRAMA DE PAGOS: TARJETAS COMPACTAS (ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.schedule-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+}
+
+.schedule-cuota-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.schedule-cuota-card.is-paid {
+  opacity: 0.84;
+}
+
+.scc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scc-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scc-num {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.scc-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.scc-amount {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-emerald);
+  white-space: nowrap;
+}
+
+.scc-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.scc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.scc-actions .btn {
+  padding: 5px 10px;
+  font-size: 0.74rem;
+}
+
+/* ==========================================================================
+   SOLO INTERESES: TARJETA DE DEUDOR COMPACTA (OPCIÓN 1 · ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.interest-only-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .interest-only-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.interest-only-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  transition: border-color 0.2s var(--ease-mesa);
+}
+
+.interest-only-card:hover {
+  border-color: var(--border-aqua);
+}
+
+.ioc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ioc-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.ioc-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.ioc-last {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ioc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+}
+
+.ioc-metric span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.ioc-metric strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ioc-val-amber { color: var(--text-amber); }
+.ioc-val-accent { color: var(--text-aqua); }
+.ioc-val-rose { color: var(--text-rose); }
+
+.ioc-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ioc-actions .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.ioc-actions .ioc-btn-full {
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   EXPENSES: TARJETAS BANCARIAS COMPACTAS (OPCIÓN 1 · ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.expenses-bank-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .expenses-bank-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.expense-bank-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  transition: border-color 0.2s var(--ease-mesa), transform 0.2s var(--ease-mesa), background-color 0.2s var(--ease-mesa);
+}
+
+.expense-bank-card:hover {
+  border-color: var(--border-aqua);
+}
+
+.ebc-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ebc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-aqua);
+  flex-shrink: 0;
+}
+
+.ebc-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ebc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ebc-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.ebc-note {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.ebc-amount {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-rose);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.ebc-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+}
+
+.ebc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ebc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ebc-pill-cat {
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+  border-color: var(--border-aqua);
+}
+
+.ebc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Default hidden on desktop / web browser (only visible in native Android APK) */
+.apk-topbar-logo-btn,
+.apk-section-heading {
+  display: none;
+}
+
+/* Native Android APK Long-Press Logo Frosted-Glass Quick Menu */
+.apk-logo-menu {
+  position: fixed;
+  z-index: 1650;
+  width: min(244px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg), var(--menu-glass-highlight);
+  transform-origin: top left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -8px, 0) scale(0.94);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.22s;
+  will-change: transform, opacity;
+}
+
+.apk-logo-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.apk-logo-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.apk-logo-menu-head img {
+  width: 18px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.apk-logo-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 10px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-mesa), transform 0.14s var(--ease-mesa);
+}
+
+.apk-logo-menu-item:hover,
+.apk-logo-menu-item:active {
+  background: var(--bg-tertiary);
+}
+
+.apk-logo-menu-item:active {
+  transform: scale(0.98);
+}
+
+.apk-logo-menu-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--text-aqua);
+  flex-shrink: 0;
+}
+
+.apk-logo-menu-item[data-action="excel"] .apk-logo-menu-ico {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--text-emerald);
+}
+
+.apk-logo-menu-item[data-action="update"] .apk-logo-menu-ico {
+  background: var(--accent-soft);
+  color: var(--text-aqua);
+}
+
+.apk-logo-menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apk-logo-menu-text strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.apk-logo-menu-text small {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-char, .bw-dash, .bw-glyph-track, .brand-wordmark-live::after {
+    animation: none !important;
+  }
+}
+
+.brand-info p {
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.brand-info p::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  opacity: 0.85;
+  animation: bwLiveDot 2.8s ease-in-out infinite;
+}
+
+@keyframes bwLiveDot {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.nav-menu {
+  position: relative;
+}
+
+.nav-sliding-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform var(--dur-slide) var(--ease-mesa), height var(--dur-slide) var(--ease-mesa), opacity 0.2s ease;
+}
+
+.nav-sliding-pill.ready {
+  opacity: 1;
+}
+
+.nav-item-btn {
+  position: relative;
+  z-index: 1;
+  transition: color var(--dur-fast) var(--ease-mesa);
+}
+
+.nav-item-btn:hover {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.nav-item-btn.active,
+[data-theme="light"] .nav-item-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-aqua) !important;
+}
+
+.nav-item-btn.active .nav-badge,
+[data-theme="light"] .nav-item-btn.active .nav-badge {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.sidebar-icon-action.pwa-install-btn,
+[data-theme="light"] .sidebar-icon-action.pwa-install-btn {
+  color: var(--text-aqua);
+  border-color: var(--border-aqua);
+}
+
+.sidebar-icon-action:hover,
+[data-theme="light"] .sidebar-icon-action:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-aqua);
+  color: var(--text-aqua);
+}
+
+/* ==========================================================================
+   TOPBAR — NOTIFICATION BELL STRICTLY AT TOP RIGHT
+   ========================================================================== */
+.topbar {
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--menu-glass-border);
+  box-shadow: var(--menu-glass-highlight);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-ticker-pill {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  line-height: 1;
+  transition: border-color var(--dur-fast) var(--ease-mesa), background-color var(--dur-fast) var(--ease-mesa);
+}
+
+.live-ticker-pill:hover {
+  border-color: var(--border-aqua);
+}
+
+#ticker-rates-text,
+.bcp-ticker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.bcp-ticker-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 5px;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.bcp-ticker-logo img {
+  height: 12px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.bcp-ticker-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-color);
+  flex-shrink: 0;
+}
+
+.bcp-ticker-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bcp-ticker-cur {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.bcp-ticker-kv {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bcp-ticker-kv em {
+  font-style: normal;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.bcp-ticker-kv em.is-buy {
+  color: var(--text-emerald);
+  background: rgba(89, 164, 130, 0.14);
+}
+
+.bcp-ticker-kv em.is-sell {
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+}
+
+.currency-filter-pill {
+  order: 2;
+  position: relative;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 0;
+}
+
+.cur-sliding-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform var(--dur-slide) var(--ease-mesa), width var(--dur-slide) var(--ease-mesa);
+}
+
+.cur-pill-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-mesa);
+}
+
+.cur-pill-btn.active,
+.cur-pill-btn[data-cur="PEN"].active,
+.cur-pill-btn[data-cur="EUR"].active,
+[data-theme="light"] .cur-pill-btn[data-cur="PEN"].active {
+  background: transparent !important;
+  color: var(--text-aqua) !important;
+}
+
+/* Far top-right bell icon on desktop AND clean right cluster on mobile */
+.topbar-notif-btn {
+  order: 3;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-mesa), background-color var(--dur-fast) var(--ease-mesa);
+}
+
+.topbar-notif-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.menu-toggle-btn {
+  order: 4;
+}
+
+.notif-badge {
+  background: var(--accent-amber);
+  color: #101114;
+}
+
+.notif-badge.overdue {
+  background: var(--accent-rose);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   PRESTAMISTA SUB-TABS SLIDING INDICATOR
+   ========================================================================== */
+.prestamista-tabs-container {
+  position: relative;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+[data-theme="light"] .prestamista-tabs-container {
+  background: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+.subtab-sliding-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform var(--dur-slide) var(--ease-mesa), width var(--dur-slide) var(--ease-mesa), opacity 0.2s ease;
+}
+
+.subtab-sliding-pill.ready {
+  opacity: 1;
+}
+
+.prestamista-tab-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-mesa);
+}
+
+.prestamista-tab-btn.active,
+[data-theme="light"] .prestamista-tab-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-aqua) !important;
+}
+
+.prestamista-tab-btn.active .badge-pill,
+[data-theme="light"] .prestamista-tab-btn.active .badge-pill {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   UNIVERSAL SMOOTH MOTION SYSTEM (Views, Sub-tabs, Cards, Dropdowns & Modals)
+   ========================================================================== */
+.view-section {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.view-section.active {
+  display: block;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: mesaFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-section.fading-out {
+  display: block;
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  pointer-events: none;
+}
+
+.prestamista-subview.active {
+  animation: mesaFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth staggered entrance for blocks & cards appearing in any active view/subview */
+.view-section.active > *,
+.prestamista-subview.active > * {
+  animation: mesaItemRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-section.active > *:nth-child(1),
+.prestamista-subview.active > *:nth-child(1) { animation-delay: 0.02s; }
+.view-section.active > *:nth-child(2),
+.prestamista-subview.active > *:nth-child(2) { animation-delay: 0.06s; }
+.view-section.active > *:nth-child(3),
+.prestamista-subview.active > *:nth-child(3) { animation-delay: 0.10s; }
+.view-section.active > *:nth-child(4),
+.prestamista-subview.active > *:nth-child(4) { animation-delay: 0.14s; }
+.view-section.active > *:nth-child(5),
+.prestamista-subview.active > *:nth-child(5) { animation-delay: 0.18s; }
+
+.expense-bank-card,
+.interest-only-card,
+.agenda-card,
+.obligation-card,
+.stat-card,
+.empty-state {
+  animation: mesaItemRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.expense-bank-card:nth-child(2),
+.interest-only-card:nth-child(2),
+.agenda-card:nth-child(2),
+.obligation-card:nth-child(2),
+.stat-card:nth-child(2) { animation-delay: 0.04s; }
+
+.expense-bank-card:nth-child(3),
+.interest-only-card:nth-child(3),
+.agenda-card:nth-child(3),
+.obligation-card:nth-child(3),
+.stat-card:nth-child(3) { animation-delay: 0.08s; }
+
+.expense-bank-card:nth-child(4),
+.interest-only-card:nth-child(4),
+.agenda-card:nth-child(4),
+.obligation-card:nth-child(4),
+.stat-card:nth-child(4) { animation-delay: 0.12s; }
+
+.title-swap-anim {
+  animation: mesaTitleSwap 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth GPU enter & exit transitions & Mesa Operativa Zafiro/Perla palette for all selects & calendar pickers */
+.custom-select-menu,
+.custom-date-popover {
+  background: var(--menu-glass-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-lg) !important;
+  backdrop-filter: blur(24px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s !important;
+  will-change: transform, opacity;
+}
+
+.custom-select-menu.open,
+.custom-date-popover.open {
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s !important;
+}
+
+.custom-date-icon,
+.custom-select-wrapper.open .custom-select-arrow,
+.custom-date-wrapper.open .custom-select-arrow {
+  color: var(--text-aqua) !important;
+}
+
+.custom-select-wrapper.open .custom-select-trigger,
+.custom-date-wrapper.open .custom-date-trigger,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+[data-theme="light"] .custom-select-wrapper.open .custom-select-trigger,
+[data-theme="light"] .custom-date-wrapper.open .custom-date-trigger,
+[data-theme="light"] .form-input:focus,
+[data-theme="light"] .form-select:focus,
+[data-theme="light"] .form-textarea:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* Unify all dropdown options, checkmarks & currency radios to Zafiro / Perla (no legacy green/teal) */
+.custom-select-option,
+[data-theme="light"] .custom-select-option {
+  color: var(--text-secondary) !important;
+  border-color: transparent !important;
+}
+
+.custom-select-option:hover,
+[data-theme="light"] .custom-select-option:hover {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+}
+
+.custom-select-option.selected,
+.custom-select-option.active,
+[data-theme="light"] .custom-select-option.selected,
+[data-theme="light"] .custom-select-option.active {
+  background: var(--accent-soft) !important;
+  border-color: var(--border-aqua) !important;
+  color: var(--text-aqua) !important;
+  font-weight: 700 !important;
+}
+
+.custom-select-check {
+  color: var(--text-aqua) !important;
+}
+
+.currency-radio-btn.selected-pen,
+[data-theme="light"] .currency-radio-btn.selected-pen {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-aqua) !important;
+}
+
+.converter-result-box,
+.empty-state-icon {
+  background: var(--accent-soft) !important;
+  border-color: var(--border-aqua) !important;
+  color: var(--text-aqua) !important;
+}
+
+.cal-nav-btn,
+[data-theme="light"] .cal-nav-btn {
+  background: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+.cal-nav-btn:hover,
+[data-theme="light"] .cal-nav-btn:hover {
+  background: var(--accent-soft) !important;
+  border-color: var(--border-aqua) !important;
+  color: var(--text-aqua) !important;
+}
+
+.cal-day-btn {
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-day-btn:hover,
+[data-theme="light"] .cal-day-btn:hover {
+  background: var(--accent-soft) !important;
+  color: var(--text-aqua) !important;
+}
+
+.cal-day-btn.is-today,
+[data-theme="light"] .cal-day-btn.is-today {
+  border-color: var(--accent-primary) !important;
+  background: var(--accent-soft) !important;
+  color: var(--text-aqua) !important;
+}
+
+.cal-day-btn.is-selected,
+[data-theme="light"] .cal-day-btn.is-selected {
+  background: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(47, 67, 120, 0.34) !important;
+}
+
+.cal-btn-today,
+[data-theme="light"] .cal-btn-today {
+  background: var(--accent-soft) !important;
+  border-color: var(--border-aqua) !important;
+  color: var(--text-aqua) !important;
+}
+
+.cal-btn-today:hover,
+[data-theme="light"] .cal-btn-today:hover {
+  background: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+}
+
+@keyframes mesaFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mesaItemRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mesaTitleSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   QUIET SURFACES, CARDS & BUTTONS (Mesa Operativa)
+   ========================================================================== */
+.liquid-hero-banner,
+[data-theme="light"] .liquid-hero-banner {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.hero-daily-pill {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  color: var(--text-aqua);
+}
+
+.aqua-pulse-dot,
+.live-pulse-dot {
+  background: var(--accent-emerald);
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--border-aqua);
+  transform: translateY(-1px);
+}
+
+.stat-card.loans .stat-card-icon {
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+  border-color: var(--border-aqua);
+}
+
+.stat-card.interest-only-kpi .stat-card-icon {
+  color: var(--text-amber);
+  background: rgba(199, 154, 82, 0.14);
+  border-color: rgba(199, 154, 82, 0.30);
+}
+
+.stat-card.paid .stat-card-icon {
+  color: var(--text-emerald);
+  background: rgba(89, 164, 130, 0.14);
+  border-color: rgba(89, 164, 130, 0.30);
+}
+
+.stat-card.expenses .stat-card-icon {
+  color: var(--text-rose);
+  background: rgba(201, 109, 119, 0.14);
+  border-color: rgba(201, 109, 119, 0.30);
+}
+
+.glass-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  transition: background-color var(--dur-fast) var(--ease-mesa), border-color var(--dur-fast) var(--ease-mesa), color var(--dur-fast) var(--ease-mesa), transform 140ms var(--ease-mesa);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-aqua-glow,
+[data-theme="light"] .btn-aqua-glow,
+.btn-primary {
+  background: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-fg) !important;
+  border: 1px solid rgba(147, 174, 240, 0.34) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.btn-aqua-glow:hover,
+[data-theme="light"] .btn-aqua-glow:hover,
+.btn-primary:hover {
+  background: #3a508c !important;
+  border-color: rgba(163, 188, 248, 0.55) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md) !important;
+}
+
+[data-theme="light"] .btn-aqua-glow:hover,
+[data-theme="light"] .btn-primary:hover {
+  background: #1e2d54 !important;
+}
+
+/* Sliding Pill Animation for Modal Currency Picker & Quick Pay Mode Selector */
+.currency-picker-group,
+.payment-mode-selector {
+  position: relative !important;
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 3px !important;
+  gap: 0 !important;
+}
+
+.modal-seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition:
+    transform 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    opacity 0.18s ease;
+  will-change: transform, width;
+}
+
+.modal-seg-pill.ready {
+  opacity: 1;
+}
+
+.modal-seg-pill.is-eur {
+  background: rgba(112, 128, 181, 0.2);
+  border-color: var(--border-aqua);
+}
+
+.modal-seg-pill.is-interest {
+  background: rgba(199, 154, 82, 0.18);
+  border-color: rgba(199, 154, 82, 0.45);
+}
+
+.currency-picker-group .currency-radio-btn,
+.payment-mode-selector .pay-mode-pill {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: color 0.2s var(--ease-mesa), transform 140ms ease;
+}
+
+.currency-picker-group .currency-radio-btn.selected-pen,
+.currency-picker-group .currency-radio-btn.selected-eur {
+  color: var(--text-aqua) !important;
+}
+
+.payment-mode-selector .pay-mode-pill.active {
+  color: var(--text-emerald) !important;
+}
+
+.payment-mode-selector .pay-mode-pill.mode-interest.active {
+  color: var(--text-amber) !important;
+}
+
+/* ==========================================================================
+   CENTERED FROSTED-GLASS TOASTS & BANNERS (No Left Stripe, Smooth Enter/Exit)
+   ========================================================================== */
+#toast-container,
+.toast-container {
+  position: fixed !important;
+  top: 76px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  pointer-events: none !important;
+  width: min(580px, calc(100vw - 32px)) !important;
+}
+
+@media (max-width: 860px) {
+  #toast-container,
+  .toast-container {
+    top: max(68px, calc(env(safe-area-inset-top) + 60px)) !important;
+    left: 50% !important;
+    width: min(440px, calc(100vw - 24px)) !important;
+  }
+}
+
+.toast,
+.toast.success,
+.toast.error,
+.toast.warning,
+.toast.info {
+  pointer-events: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: max-content !important;
+  min-width: 240px !important;
+  max-width: 100% !important;
+  padding: 13px 22px !important;
+  border-radius: 14px !important;
+  background: var(--menu-glass-bg) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  border: 1px solid var(--border-color) !important;
+  border-left: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-lg) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.94rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+  animation: toastCenterIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.toast.success svg { color: var(--text-emerald) !important; flex-shrink: 0; }
+.toast.error svg   { color: var(--text-rose) !important; flex-shrink: 0; }
+.toast.warning svg { color: var(--text-amber) !important; flex-shrink: 0; }
+.toast.info svg    { color: var(--text-aqua) !important; flex-shrink: 0; }
+
+.toast.toast-leaving {
+  opacity: 0 !important;
+  transform: scale(0.94) translate3d(0, -6px, 0) !important;
+}
+
+@keyframes toastCenterIn {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.ota-update-banner,
+.notif-preview-banner {
+  top: 76px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate3d(-50%, -10px, 0) scale(0.96) !important;
+  border-left: 1px solid var(--border-color) !important;
+  border-color: var(--border-color) !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
+  background: var(--menu-glass-bg) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.ota-update-banner.show,
+.notif-preview-banner.show {
+  transform: translate3d(-50%, 0, 0) scale(1) !important;
+}
+
+@media (max-width: 860px) {
+  .ota-update-banner,
+  .notif-preview-banner {
+    top: max(68px, calc(env(safe-area-inset-top) + 60px)) !important;
+    left: 50% !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+/* ==========================================================================
+   SQUARED, ALIGNED AGENDA & LOAN CARDS (Exact 2x2 Action Grid & Baseline)
+   ========================================================================== */
+.agenda-cards-grid,
+.cards-grid {
+  align-items: stretch !important;
+}
+
+.agenda-card,
+.obligation-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+
+.obligation-header {
+  min-height: 60px;
+  align-items: flex-start !important;
+}
+
+.obligation-amounts {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: start;
+}
+
+.obligation-footer {
+  margin-top: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+.obligation-primary-actions,
+.obligation-secondary-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.obligation-primary-actions .btn,
+.obligation-secondary-actions .btn {
+  width: 100% !important;
+  justify-content: center !important;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.btn-secondary,
+.btn-glass-light,
+[data-theme="light"] .btn-secondary,
+[data-theme="light"] .btn-glass-light {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.btn-secondary:hover,
+.btn-glass-light:hover {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-aqua) !important;
+}
+
+/* ==========================================================================
+   MODALS — STRICTLY CENTERED ON BOTH DESKTOP & MOBILE
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(8, 9, 12, 0.56) !important;
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s !important;
+  z-index: 1200;
+}
+
+[data-theme="light"] .modal-backdrop {
+  background: rgba(17, 19, 24, 0.34) !important;
+}
+
+.modal-backdrop.open,
+.modal-backdrop.active,
+.modal-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 32px) !important;
+  margin: auto !important;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-lg) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, 12px, 0) scale(0.95);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform, opacity;
+}
+
+.modal-backdrop.open .modal-dialog,
+.modal-backdrop.active .modal-dialog,
+.modal-backdrop.show .modal-dialog {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.modal-sheet-grabber {
+  display: none !important;
+}
+
+.modal-header,
+.modal-footer {
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.modal-body {
+  overflow-y: auto;
+  max-height: calc(100dvh - 160px);
+}
+
+#modal-receipt .modal-body {
+  background: var(--bg-primary) !important;
+}
+
+/* Force centered modals on small mobile viewports (never bottom sheet) */
+@media (max-width: 860px) {
+  .modal-backdrop {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+  }
+
+  .modal-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: 480px !important;
+    max-height: calc(100dvh - 28px) !important;
+    border-radius: var(--radius-xl) !important;
+    margin: auto !important;
+  }
+}
+
+/* ==========================================================================
+   NOTIFICATION CENTER (Centered Glass Dialog + Always-Visible Test Button)
+   ========================================================================== */
+.notif-clean-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notif-clean-icon.aqua,
+.notif-clean-icon.emerald,
+.notif-clean-icon.granted {
+  background: var(--accent-soft);
+  border-color: var(--border-aqua);
+  color: var(--text-aqua);
+}
+
+.notif-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.notif-actions-row .btn {
+  flex: 1;
+  min-width: 130px;
+  justify-content: center;
+}
+
+/* Compact Frosted-Glass Notification Dropdown (Smooth Enter & Exit) */
+.notif-dropdown {
+  position: fixed;
+  z-index: 1600;
+  border-radius: var(--radius-lg);
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  padding: 15px 16px;
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0) scale(0.95);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
+  will-change: transform, opacity;
+}
+
+.notif-dropdown.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.notif-drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 11px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notif-drop-head strong {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.notif-drop-date {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-drop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notif-drop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-mesa), background-color var(--dur-fast) var(--ease-mesa), transform 140ms var(--ease-mesa);
+}
+
+.notif-drop-item:hover {
+  border-color: var(--border-aqua);
+  background: var(--card-bg-hover);
+  transform: translateX(2px);
+}
+
+.notif-drop-item.overdue {
+  border-color: rgba(201, 109, 119, 0.42);
+}
+
+.notif-drop-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.notif-drop-text strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.notif-drop-text small {
+  display: block;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.notif-drop-go {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  padding: 4px 10px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.notif-drop-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px;
+  border-radius: 11px;
+  background: rgba(74, 222, 128, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.22);
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .notif-drop-empty {
+  background: rgba(5, 150, 105, 0.07);
+  border-color: rgba(5, 150, 105, 0.22);
+}
+
+/* Distinct, legible semantic block tints for Notification Dropdown (Dark & Light) */
+.notif-drop-item.overdue {
+  background: rgba(242, 116, 135, 0.11) !important;
+  border-color: rgba(242, 116, 135, 0.34) !important;
+}
+
+.notif-drop-item.overdue:hover {
+  background: rgba(242, 116, 135, 0.16) !important;
+}
+
+.notif-drop-item.overdue .notif-drop-go {
+  color: #fda4af;
+  background: rgba(242, 116, 135, 0.16);
+  border-color: rgba(242, 116, 135, 0.38);
+}
+
+[data-theme="light"] .notif-drop-item.overdue {
+  background: rgba(225, 29, 72, 0.07) !important;
+  border-color: rgba(225, 29, 72, 0.24) !important;
+}
+
+[data-theme="light"] .notif-drop-item.overdue .notif-drop-go {
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.11);
+  border-color: rgba(225, 29, 72, 0.28);
+}
+
+.notif-drop-item.due-today {
+  background: rgba(105, 133, 209, 0.13) !important;
+  border-color: rgba(105, 133, 209, 0.34) !important;
+}
+
+.notif-drop-item.due-today:hover {
+  background: rgba(105, 133, 209, 0.19) !important;
+}
+
+[data-theme="light"] .notif-drop-item.due-today {
+  background: rgba(37, 54, 99, 0.07) !important;
+  border-color: rgba(37, 54, 99, 0.24) !important;
+}
+
+[data-theme="light"] .notif-drop-item.due-today .notif-drop-go {
+  color: #253663;
+  background: rgba(37, 54, 99, 0.11);
+  border-color: rgba(37, 54, 99, 0.26);
+}
+
+.notif-drop-item.expense-today {
+  background: rgba(245, 185, 91, 0.11) !important;
+  border-color: rgba(245, 185, 91, 0.32) !important;
+}
+
+.notif-drop-item.expense-today:hover {
+  background: rgba(245, 185, 91, 0.16) !important;
+}
+
+.notif-drop-item.expense-today .notif-drop-go {
+  color: #fcd34d;
+  background: rgba(245, 185, 91, 0.16);
+  border-color: rgba(245, 185, 91, 0.34);
+}
+
+[data-theme="light"] .notif-drop-item.expense-today {
+  background: rgba(180, 83, 9, 0.07) !important;
+  border-color: rgba(180, 83, 9, 0.24) !important;
+}
+
+[data-theme="light"] .notif-drop-item.expense-today .notif-drop-go {
+  color: #b45309;
+  background: rgba(180, 83, 9, 0.11);
+  border-color: rgba(180, 83, 9, 0.26);
+}
+
+.notif-drop-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.notif-dot.emerald { background: var(--accent-emerald); }
+.notif-dot.aqua { background: var(--accent-primary); }
+.notif-dot.amber { background: var(--accent-amber); }
+.notif-dot.rose { background: var(--accent-rose); box-shadow: none; }
+
+.notif-preview-banner {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  width: min(360px, calc(100vw - 32px));
+  z-index: 2500;
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--border-aqua);
+  border-radius: var(--radius-lg);
+  padding: 13px 15px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.26s var(--ease-mesa), transform 0.28s var(--ease-mesa);
+}
+
+.notif-preview-banner.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.notif-preview-banner strong {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.notif-preview-banner p {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.38;
+}
+
+/* ==========================================================================
+   OTA UPDATE BANNER (Subtle Floating Glass Pill)
+   ========================================================================== */
+.ota-update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translate(-50%, 24px);
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  max-width: calc(100vw - 24px);
+  border-radius: var(--radius-lg);
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--border-aqua);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-mesa), transform 0.30s var(--ease-mesa);
+}
+
+.ota-update-banner.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 860px) {
+  .ota-update-banner {
+    bottom: 88px;
+  }
+}
+
+.ota-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  flex-shrink: 0;
+}
+
+.ota-banner-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ota-banner-text strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.ota-banner-text span {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+}
+
+.ota-banner-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ota-banner-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 4px;
+}
+
+/* Native Android APK OTA Update Modal (Version + Recent Changelog) */
+.ota-version-pill {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-aqua);
+  padding: 1px 8px;
+  border-radius: 6px;
+}
+
+.ota-changelog-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.ota-changelog-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.ota-changelog-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.ota-changelog-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.ota-safe-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   MOBILE ANTI-CLIPPING & RESPONSIVE HARDENING
+   ========================================================================== */
+@media (max-width: 860px) {
+  html,
+  body {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  .app-container,
+  .main-wrapper,
+  .content-body,
+  .view-section,
+  .glass-panel {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  /* CRITICAL: Hide desktop BCP live ticker on mobile so topbar never blows out viewport width */
+  .live-ticker-pill {
+    display: none !important;
+  }
+
+  /* Ensure mobile topbar stays sticky, compact, and seamlessly merges with transparent Android status bar */
+  .topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 900 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    flex-wrap: nowrap !important;
+    padding: max(10px, calc(var(--apk-safe-top, env(safe-area-inset-top, 0px)) + 8px)) 12px 10px !important;
+    gap: 8px !important;
+  }
+
+  /* Ensure mobile drawer & overlay sit cleanly above topbar and bottom dock */
+  .sidebar-overlay {
+    z-index: 1040 !important;
+  }
+
+  .sidebar {
+    z-index: 1050 !important;
+    width: min(280px, 84vw) !important;
+  }
+
+  .menu-toggle-btn {
+    display: inline-flex !important;
+    pointer-events: auto !important;
+  }
+
+  /* ==========================================================================
+     NATIVE ANDROID APK: NO HAMBURGER MENU + TOP-LEFT LOGO LONG-PRESS QUICK MENU
+     ========================================================================== */
+  html.is-native-apk .menu-toggle-btn,
+  body.is-native-apk .menu-toggle-btn {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  html.is-native-apk .sidebar,
+  html.is-native-apk .sidebar-overlay {
+    display: none !important;
+  }
+
+  html.is-native-apk .topbar-left,
+  body.is-native-apk .topbar-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+  }
+
+  html.is-native-apk .apk-topbar-logo-btn,
+  body.is-native-apk .apk-topbar-logo-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    height: 38px;
+    padding: 4px 8px 4px 2px;
+    margin-left: -2px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    transition: transform 0.22s var(--ease-mesa), background-color 0.22s var(--ease-mesa), border-color 0.22s var(--ease-mesa), box-shadow 0.22s var(--ease-mesa);
+  }
+
+  html.is-native-apk .apk-topbar-brand-name,
+  body.is-native-apk .apk-topbar-brand-name {
+    font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  html.is-native-apk .apk-topbar-logo-btn img,
+  body.is-native-apk .apk-topbar-logo-btn img {
+    width: 42px !important;
+    height: 34px !important;
+  }
+
+  html.is-native-apk .apk-topbar-brand-name .bw-glyph-window,
+  body.is-native-apk .apk-topbar-brand-name .bw-glyph-window {
+    box-sizing: content-box !important;
+    height: 24px !important;
+    line-height: 24px !important;
+    min-width: 32px !important;
+    font-size: 0.88rem !important;
+    border-radius: 7px !important;
+  }
+
+  html.is-native-apk .apk-topbar-brand-name .bw-g,
+  body.is-native-apk .apk-topbar-brand-name .bw-g {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 24px !important;
+    line-height: 1 !important;
+  }
+
+  /* Move section title below into content-body in native Android APK */
+  html.is-native-apk .topbar-left #page-title,
+  body.is-native-apk .topbar-left #page-title {
+    display: none !important;
+  }
+
+  html.is-native-apk .apk-section-heading,
+  body.is-native-apk .apk-section-heading {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    margin: 2px 2px 10px;
+    padding: 0 2px;
+  }
+
+  html.is-native-apk .apk-section-heading h2,
+  body.is-native-apk .apk-section-heading h2 {
+    margin: 0;
+    font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.24rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  /* High-contrast, larger notification badge on Préstamos in mobile navbar */
+  .mobile-liquid-dock .dock-mini-badge {
+    top: -7px !important;
+    right: -11px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 0 5px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border: 2px solid var(--bg-secondary) !important;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.42) !important;
+  }
+
+  html.is-native-apk .apk-topbar-logo-btn img,
+  body.is-native-apk .apk-topbar-logo-btn img {
+    width: 30px;
+    height: 24px;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html.is-native-apk .apk-topbar-logo-btn.is-pressing,
+  body.is-native-apk .apk-topbar-logo-btn.is-pressing {
+    transform: scale(0.9);
+    background: var(--accent-soft);
+    border-color: var(--border-aqua);
+    box-shadow: 0 0 0 4px rgba(105, 133, 209, 0.18);
+  }
+
+  html.is-native-apk .apk-topbar-logo-btn.menu-open,
+  body.is-native-apk .apk-topbar-logo-btn.menu-open {
+    background: var(--accent-soft);
+    border-color: var(--border-aqua);
+  }
+
+  /* Floating Pill Mobile Navbar (Longer horizontal span + iOS 27 Liquid Glass Stretch-Slide) */
+  .mobile-liquid-dock {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate3d(-50%, 0, 0) !important;
+    width: calc(100vw - 28px) !important;
+    max-width: 520px !important;
+    height: 66px !important;
+    bottom: max(14px, calc(var(--apk-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px)) !important;
+    padding: 6px 10px !important;
+    border-radius: 26px !important;
+    z-index: 950 !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    background: var(--menu-glass-bg) !important;
+    backdrop-filter: blur(28px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), var(--menu-glass-highlight) !important;
+  }
+
+  [data-theme="light"] .mobile-liquid-dock {
+    box-shadow: 0 14px 34px rgba(17, 19, 24, 0.15), var(--menu-glass-highlight) !important;
+  }
+
+  /* iOS 27 Liquid Glass Sliding & Stretching Active Pill */
+  .dock-liquid-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    width: 64px;
+    border-radius: 19px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, rgba(132, 160, 232, 0.24) 0%, rgba(105, 133, 209, 0.13) 100%);
+    border: 1px solid rgba(164, 188, 245, 0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(105, 133, 209, 0.16),
+      0 6px 18px rgba(47, 67, 120, 0.22);
+    backdrop-filter: blur(10px) brightness(1.12);
+    -webkit-backdrop-filter: blur(10px) brightness(1.12);
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scaleY(1);
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1.24, 0.36, 1),
+      width 0.34s cubic-bezier(0.22, 1.24, 0.36, 1),
+      opacity 0.2s ease,
+      box-shadow 0.24s ease;
+    will-change: transform, width;
+  }
+
+  [data-theme="light"] .dock-liquid-pill {
+    background: linear-gradient(180deg, rgba(37, 54, 99, 0.14) 0%, rgba(37, 54, 99, 0.08) 100%);
+    border-color: rgba(37, 54, 99, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 4px 14px rgba(37, 54, 99, 0.12);
+  }
+
+  .dock-liquid-pill.ready {
+    opacity: 1;
+  }
+
+  .dock-liquid-pill.is-stretching {
+    transition:
+      transform 0.13s cubic-bezier(0.25, 0.9, 0.35, 1),
+      width 0.13s cubic-bezier(0.25, 0.9, 0.35, 1),
+      box-shadow 0.14s ease;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 8px 22px rgba(105, 133, 209, 0.34);
+  }
+
+  .dock-liquid-pill.is-dragging {
+    transition:
+      transform 0.06s linear,
+      width 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.14s ease;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.48),
+      0 10px 26px rgba(105, 133, 209, 0.38);
+  }
+
+  .mobile-liquid-dock .dock-tab-btn {
+    position: relative !important;
+    z-index: 1 !important;
+    flex: 1 1 0 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    height: 54px !important;
+    border-radius: 19px !important;
+    gap: 3px !important;
+    font-size: 0.68rem !important;
+    background: transparent !important;
+    transition: color 0.2s var(--ease-mesa), transform 0.2s cubic-bezier(0.22, 1.24, 0.36, 1) !important;
+  }
+
+  .mobile-liquid-dock .dock-tab-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1.24, 0.36, 1);
+  }
+
+  .mobile-liquid-dock .dock-tab-btn.active {
+    background: transparent !important;
+    color: var(--text-aqua) !important;
+  }
+
+  .mobile-liquid-dock .dock-tab-btn.active svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .mobile-liquid-dock .dock-fab-btn {
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    margin: 0 4px !important;
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-fg) !important;
+    border: 1px solid rgba(147, 174, 240, 0.42) !important;
+    box-shadow: 0 8px 20px rgba(47, 67, 120, 0.44) !important;
+  }
+
+  .mobile-liquid-dock .dock-fab-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke: #ffffff !important;
+  }
+
+  .panel-controls {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .panel-controls .search-box,
+  .panel-controls .custom-select-wrapper,
+  .panel-controls .btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+
+  .table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .agenda-cards-grid,
+  .cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .daily-collection-banner,
+  .portfolio-summary-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .daily-kpi-item,
+  .strip-kpi-box {
+    min-width: 0 !important;
+    padding: 10px 12px !important;
+  }
+
+  .daily-kpi-val,
+  .strip-kpi-val {
+    font-size: 1.02rem !important;
+    word-break: break-word;
+  }
+
+  .prestamista-tabs-container {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    gap: 3px !important;
+    padding: 4px !important;
+  }
+
+  .prestamista-tabs-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prestamista-tab-btn {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    padding: 8px 6px !important;
+    gap: 4px !important;
+    font-size: clamp(0.71rem, 2.9vw, 0.8rem) !important;
+  }
+
+  .prestamista-tab-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0;
+  }
+
+  .prestamista-tab-btn .badge-pill {
+    padding: 1px 6px !important;
+    font-size: 0.68rem !important;
+  }
+
+  .agenda-card,
+  .obligation-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 13px !important;
+    box-sizing: border-box !important;
+  }
+
+  .obligation-header {
+    gap: 8px !important;
+    flex-wrap: wrap;
+    min-height: 0 !important;
+  }
+
+  .obligation-amounts {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 10px !important;
+  }
+
+  .amount-box-label {
+    font-size: 0.65rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .amount-box-val {
+    font-size: 0.86rem !important;
+    word-break: break-word;
+  }
+
+  .obligation-primary-actions .btn,
+  .obligation-secondary-actions .btn {
+    font-size: 0.75rem !important;
+    padding: 8px 6px !important;
+    min-width: 0 !important;
+  }
+
+  .app-dev-signature {
+    padding: 16px 10px 96px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .topbar-left {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .page-title-group h2 {
+    font-size: 0.94rem !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.15 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
+    gap: 5px;
+  }
+
+  .topbar-right .cur-pill-btn {
+    padding: 5px 7px;
+    font-size: 0.7rem;
+  }
+
+  .mobile-liquid-dock {
+    background: var(--menu-glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--menu-glass-border);
+  }
+
+  .dock-tab-btn.active,
+  [data-theme="light"] .dock-tab-btn.active {
+    color: var(--text-aqua) !important;
+  }
+
+  .dock-fab-btn,
+  [data-theme="light"] .dock-fab-btn {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-fg) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  .dock-fab-btn svg {
+    stroke: var(--btn-primary-fg) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stat-val {
+    font-size: 1.1rem;
+    word-break: break-word;
+  }
+
+  .converter-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   CINEMATIC 5-ACT CANVAS SPLASH (Perla en Claro / Zafiro en Oscuro)
+   ========================================================================== */
+/* ==========================================================================
+   ULTRA-HD GPU-COMPOSITED SPLASH (Perla en Claro / Zafiro en Oscuro)
+   100% translate3d + opacity on GPU compositor (ZERO lag, ZERO FPS drops)
+   512x512 exact A mark — Symmetric Integrate -> Crisp Hold -> Disintegrate
+   ========================================================================== */
+.app-splash-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 9999999 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   TRUE 60/120FPS GPU-COMPOSITOR SPIRAL SPLASH (ZERO Canvas / ZERO JS Loop)
+   ========================================================================== */
+.sp-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 24% 26%, rgba(112, 128, 181, 0.34), transparent 52%),
+    radial-gradient(circle at 76% 74%, rgba(45, 212, 191, 0.20), transparent 50%),
+    linear-gradient(155deg, #152038 0%, #1f3354 52%, #194552 100%);
+  opacity: 1;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.app-splash-screen.is-light .sp-bg,
+[data-theme="light"] .app-splash-screen .sp-bg {
+  background:
+    radial-gradient(circle at 24% 26%, rgba(8, 145, 178, 0.16), transparent 52%),
+    radial-gradient(circle at 76% 74%, rgba(16, 185, 129, 0.14), transparent 50%),
+    linear-gradient(145deg, #f8fafc 0%, #e4edf3 52%, #d0e0ea 100%);
+}
+
+.app-splash-screen.sp-exit .sp-bg {
+  opacity: 0;
+  transition-delay: 0.25s;
+}
+
+.sp-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 10vh;
+  overflow: hidden;
+}
+
+.sp-svg-mark {
+  position: relative;
+  z-index: 3;
+  width: clamp(165px, 28vmin, 260px);
+  height: auto;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.9);
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.app-splash-screen.sp-hold .sp-svg-mark {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.app-splash-screen.sp-exit .sp-svg-mark {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.94);
+  transition: opacity 0.28s ease, transform 0.42s ease;
+}
+
+.sp-cross {
+  position: absolute;
+  background: rgba(147, 197, 253, 0.14);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.app-splash-screen.is-light .sp-cross {
+  background: rgba(8, 145, 178, 0.14);
+}
+
+.sp-cross-h {
+  width: 100vw;
+  height: 1px;
+  top: 50%;
+  left: 0;
+  transform: translate3d(0, -5vh, 0) scaleX(0);
+}
+
+.sp-cross-v {
+  height: 100vh;
+  width: 1px;
+  left: 50%;
+  top: 0;
+  transform: scaleY(0);
+}
+
+.app-splash-screen.sp-enter .sp-cross-h {
+  opacity: 1;
+  transform: translate3d(0, -5vh, 0) scaleX(1);
+}
+
+.app-splash-screen.sp-enter .sp-cross-v {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.app-splash-screen.sp-exit .sp-cross {
+  opacity: 0;
+}
+
+.sp-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(147, 197, 253, 0.4);
+  width: 24vmin;
+  height: 24vmin;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.6);
+  will-change: transform, opacity;
+}
+
+.app-splash-screen.is-light .sp-cross {
+  position: absolute;
+  background: rgba(147, 197, 253, 0.14);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.app-splash-screen.is-light .sp-cross {
+  background: rgba(8, 145, 178, 0.14);
+}
+
+.sp-cross-h {
+  width: 100vw;
+  height: 1px;
+  top: 50%;
+  left: 0;
+  transform: translate3d(0, -5vh, 0) scaleX(0);
+}
+
+.sp-cross-v {
+  height: 100vh;
+  width: 1px;
+  left: 50%;
+  top: 0;
+  transform: scaleY(0);
+}
+
+.app-splash-screen.sp-enter .sp-cross-h {
+  opacity: 1;
+  transform: translate3d(0, -5vh, 0) scaleX(1);
+}
+
+.app-splash-screen.sp-enter .sp-cross-v {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.app-splash-screen.sp-exit .sp-cross {
+  opacity: 0;
+}
+
+.sp-ring {
+  border-color: rgba(8, 145, 178, 0.34);
+}
+
+.app-splash-screen.sp-hold .sp-ring-1 {
+  animation: spRingWave 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.app-splash-screen.sp-hold .sp-ring-2 {
+  animation: spRingWave 1.15s 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes spRingWave {
+  0%   { opacity: 0.7; transform: translate3d(0, 0, 0) scale(0.75); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(4.2); }
+}
+
+.sp-shard {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  background: var(--c);
+  transform: translate3d(var(--sx), var(--sy), 0) rotate(var(--rot));
+  will-change: transform, opacity;
+}
+
+.sp-tri {
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.sp-slash {
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.sp-dia {
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.app-splash-screen.sp-enter .sp-shard {
+  opacity: 0.96;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition:
+    transform 1.5s var(--d) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.65s var(--d) ease;
+}
+
+.app-splash-screen.sp-hold .sp-shard {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.app-splash-screen.sp-exit .sp-shard {
+  opacity: 0;
+  transform: translate3d(calc(var(--sx) * -1), calc(var(--sy) * -1), 0) rotate(calc(var(--rot) * -1));
+  transition:
+    transform 1.25s var(--d) cubic-bezier(0.55, 0, 0.85, 0.36),
+    opacity 0.92s var(--d) ease;
+}
+
+.sp-sym {
+  position: absolute;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.6s var(--sd) ease, transform 1.2s var(--sd) ease;
+  will-change: transform, opacity;
+}
+
+.app-splash-screen.is-light .sp-sym {
+  color: rgba(15, 23, 42, 0.07);
+}
+
+.app-splash-screen.sp-enter .sp-sym {
+  opacity: 1;
+  transform: translate3d(0, -14px, 0);
+}
+
+.app-splash-screen.sp-exit .sp-sym {
+  opacity: 0;
+  transform: translate3d(0, -32px, 0);
+}
+
+/* Keep #splash-canvas cleanly positioned full-screen */
+#splash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.splash-gpu-backdrop { display: none; }
+
+.app-splash-screen.is-light .splash-gpu-backdrop,
+[data-theme="light"] .app-splash-screen .splash-gpu-backdrop {
+  background:
+    radial-gradient(circle at 24% 26%, rgba(8, 145, 178, 0.16), transparent 52%),
+    radial-gradient(circle at 76% 74%, rgba(16, 185, 129, 0.14), transparent 50%),
+    linear-gradient(145deg, #f8fafc 0%, #e4edf3 52%, #d0e0ea 100%);
+}
+
+.app-splash-screen.is-exiting .splash-gpu-backdrop {
+  opacity: 0;
+  transition-delay: 0.22s;
+}
+
+.splash-gpu-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 10vh;
+}
+
+.splash-gpu-ring {
+  position: absolute;
+  width: clamp(190px, 34vmin, 320px);
+  height: clamp(190px, 34vmin, 320px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(147, 197, 253, 0.35);
+  transform: scale(0.65) translateZ(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.app-splash-screen.is-light .splash-gpu-ring {
+  border-color: rgba(8, 145, 178, 0.32);
+}
+
+.app-splash-screen.is-entering .splash-gpu-ring {
+  transform: scale(1.08) translateZ(0);
+  opacity: 0.65;
+}
+
+.app-splash-screen.is-holding .splash-gpu-ring {
+  transform: scale(1.22) translateZ(0);
+  opacity: 0;
+}
+
+.splash-hd-mark-wrap {
+  position: relative;
+  width: clamp(170px, 28vmin, 260px);
+  height: clamp(170px, 28vmin, 260px);
+  transform: translateZ(0);
+}
+
+.splash-hd-slices {
+  position: absolute;
+  inset: 0;
+}
+
+.splash-hd-slice,
+.splash-hd-solid {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url('../icons/logo-a-mark.png?v=3.2.0');
+  mask-image: url('../icons/logo-a-mark.png?v=3.2.0');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(135deg, #f8fafc 0%, #5eead4 100%);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.app-splash-screen.is-light .splash-hd-slice,
+.app-splash-screen.is-light .splash-hd-solid,
+[data-theme="light"] .splash-hd-slice,
+[data-theme="light"] .splash-hd-solid {
+  background: linear-gradient(135deg, #0891b2 0%, #059669 100%);
+}
+
+/* Initial dispersed state (before entrance) */
+.splash-hd-slice {
+  opacity: 0;
+  transform: translate3d(var(--sx), var(--sy), 0);
+}
+
+/* Entrance: Integrate cleanly into exact A */
+.app-splash-screen.is-entering .splash-hd-slice {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.68s var(--in-delay) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s var(--in-delay) ease;
+}
+
+/* Crisp Hold: Razor-sharp single 512px A (slices hide to eliminate any subpixel seams) */
+.splash-hd-solid {
+  opacity: 0;
+  transform: scale(0.985) translateZ(0);
+  transition: opacity 0.22s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-splash-screen.is-holding .splash-hd-solid {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+}
+
+.app-splash-screen.is-holding .splash-hd-slices {
+  opacity: 0;
+  transition: opacity 0.14s 0.08s ease;
+}
+
+/* Symmetric Exit: Disintegrate outward along reversed vectors */
+.app-splash-screen.is-exiting .splash-hd-solid {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.app-splash-screen.is-exiting .splash-hd-slices {
+  opacity: 1;
+}
+
+.app-splash-screen.is-exiting .splash-hd-slice {
+  opacity: 0;
+  transform: translate3d(calc(var(--sx) * -1), calc(var(--sy) * -1.4), 0);
+  transition:
+    transform 0.62s var(--out-delay) cubic-bezier(0.55, 0, 0.85, 0.36),
+    opacity 0.42s calc(var(--out-delay) + 0.12s) ease;
+}
+
+.splash-title-block {
+  position: absolute;
+  left: 50%;
+  bottom: 16vh;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+  width: 90%;
+  max-width: 520px;
+}
+
+.splash-wordmark {
+  display: inline-flex;
+  justify-content: center;
+  gap: 0.01em;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f8fafc;
+}
+
+.splash-vector-mark {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.95);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.splash-wordmark span {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.95);
+  transition: opacity 0.44s var(--ease-mesa), transform 0.44s var(--ease-mesa);
+}
+
+.splash-title-block.show .splash-wordmark span {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.splash-rule {
+  width: 0;
+  height: 1.5px;
+  margin: 10px auto 8px;
+  background: linear-gradient(90deg, transparent, #5eead4, transparent);
+  transition: width 0.72s 0.2s var(--ease-mesa);
+}
+
+.splash-title-block.show .splash-rule {
+  width: min(240px, 68vw);
+}
+
+.splash-tagline {
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: rgba(248, 250, 252, 0.74);
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.5s 0.34s ease, transform 0.5s 0.34s var(--ease-mesa);
+}
+
+.splash-title-block.show .splash-tagline {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.app-splash-screen.is-light .splash-wordmark,
+[data-theme="light"] .splash-wordmark {
+  color: #0f172a;
+}
+
+.app-splash-screen.is-light .splash-tagline,
+[data-theme="light"] .splash-tagline {
+  color: rgba(15, 23, 42, 0.64);
+}
+
+.app-splash-screen.is-light .splash-rule,
+[data-theme="light"] .splash-rule {
+  background: linear-gradient(90deg, transparent, #0d9488, transparent);
+}
+
+/* ==========================================================================
+   CRONOGRAMA DE PAGOS: TARJETAS COMPACTAS (ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.schedule-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+}
+
+.schedule-cuota-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.schedule-cuota-card.is-paid {
+  opacity: 0.84;
+}
+
+.scc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scc-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scc-num {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.scc-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.scc-amount {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-emerald);
+  white-space: nowrap;
+}
+
+.scc-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.scc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.scc-actions .btn {
+  padding: 5px 10px;
+  font-size: 0.74rem;
+}
+
+/* ==========================================================================
+   SOLO INTERESES: TARJETA DE DEUDOR COMPACTA (OPCIÓN 1 · ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.interest-only-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .interest-only-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.interest-only-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  transition: border-color 0.2s var(--ease-mesa);
+}
+
+.interest-only-card:hover {
+  border-color: var(--border-aqua);
+}
+
+.ioc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ioc-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.ioc-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.ioc-last {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ioc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+}
+
+.ioc-metric span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.ioc-metric strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ioc-val-amber { color: var(--text-amber); }
+.ioc-val-accent { color: var(--text-aqua); }
+.ioc-val-rose { color: var(--text-rose); }
+
+.ioc-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ioc-actions .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.ioc-actions .ioc-btn-full {
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   EXPENSES: TARJETAS BANCARIAS COMPACTAS (OPCIÓN 1 · ZERO HORIZONTAL SCROLL)
+   ========================================================================== */
+.expenses-bank-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .expenses-bank-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.expense-bank-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  transition: border-color 0.2s var(--ease-mesa), transform 0.2s var(--ease-mesa), background-color 0.2s var(--ease-mesa);
+}
+
+.expense-bank-card:hover {
+  border-color: var(--border-aqua);
+}
+
+.ebc-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ebc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-aqua);
+  flex-shrink: 0;
+}
+
+.ebc-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ebc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ebc-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.ebc-note {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.ebc-amount {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-rose);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.ebc-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+}
+
+.ebc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ebc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ebc-pill-cat {
+  color: var(--text-aqua);
+  background: var(--accent-soft);
+  border-color: var(--border-aqua);
+}
+
+.ebc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Default hidden on desktop / web browser (only visible in native Android APK) */
+.apk-topbar-logo-btn,
+.apk-section-heading {
+  display: none;
+}
+
+/* Native Android APK Long-Press Logo Frosted-Glass Quick Menu */
+.apk-logo-menu {
+  position: fixed;
+  z-index: 1650;
+  width: min(244px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg), var(--menu-glass-highlight);
+  transform-origin: top left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -8px, 0) scale(0.94);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.22s;
+  will-change: transform, opacity;
+}
+
+.apk-logo-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.apk-logo-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.apk-logo-menu-head img {
+  width: 18px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.apk-logo-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 10px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-mesa), transform 0.14s var(--ease-mesa);
+}
+
+.apk-logo-menu-item:hover,
+.apk-logo-menu-item:active {
+  background: var(--bg-tertiary);
+}
+
+.apk-logo-menu-item:active {
+  transform: scale(0.98);
+}
+
+.apk-logo-menu-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--text-aqua);
+  flex-shrink: 0;
+}
+
+.apk-logo-menu-item[data-action="excel"] .apk-logo-menu-ico {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--text-emerald);
+}
+
+.apk-logo-menu-item[data-action="update"] .apk-logo-menu-ico {
+  background: var(--accent-soft);
+  color: var(--text-aqua);
+}
+
+.apk-logo-menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apk-logo-menu-text strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.apk-logo-menu-text small {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-section, .splash-wordmark span, .splash-tagline {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

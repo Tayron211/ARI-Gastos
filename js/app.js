@@ -22,6 +22,7 @@ const App = {
     this.bindModalListeners();
     this.bindBackupControls();
     this.bindThemeToggle();
+    this.initApkLogoQuickMenu();
 
     // Initialize sub-modules
     ExpensesModule.init();
@@ -31,6 +32,13 @@ const App = {
 
     // Apply active currency across all UI
     this.applyActiveCurrencyUI();
+
+    // Initialize sliding pill transitions on nav, currency & subtabs
+    this.initSlidingIndicators();
+    this.initMobileDockLiquidPill();
+
+    // Animate sidebar brand wordmark with subtle continuous currency/percent ticker
+    this.initAnimatedBrandWordmark();
 
     // Multi-page route detection
     const pageAttr = document.body.dataset.page;
@@ -52,6 +60,17 @@ const App = {
     if (window.AndroidApp || window.AndroidBridge) {
       document.documentElement.classList.add('is-native-apk');
       document.body.classList.add('is-native-apk');
+      const bridge = window.AndroidApp || window.AndroidBridge;
+      try {
+        if (bridge && typeof bridge.getSafeTopInset === 'function') {
+          const top = bridge.getSafeTopInset();
+          if (top > 0) document.documentElement.style.setProperty('--apk-safe-top', `${top}px`);
+        }
+        if (bridge && typeof bridge.getSafeBottomInset === 'function') {
+          const bottom = bridge.getSafeBottomInset();
+          if (bottom > 0) document.documentElement.style.setProperty('--apk-safe-bottom', `${bottom}px`);
+        }
+      } catch (_) {}
       setTimeout(() => {
         this.checkAppUpdate();
       }, 1200);
@@ -64,16 +83,368 @@ const App = {
   },
 
   dismissSplashScreen() {
+    // Driven by js/splash.js (5-act Perla/Zafiro canvas engine with safe fallback)
     const splash = document.getElementById('app-splash-screen');
-    if (splash) {
+    if (splash && !splash.querySelector('#splash-canvas')) {
       document.body.classList.add('splash-active');
       setTimeout(() => {
         splash.classList.add('fade-out');
         document.body.classList.remove('splash-active');
+        this.updateSlidingIndicators();
         setTimeout(() => {
           if (splash.parentNode) splash.parentNode.removeChild(splash);
-        }, 450);
-      }, 550);
+        }, 520);
+      }, 1450);
+    }
+  },
+
+  initAnimatedBrandWordmark() {
+    document.querySelectorAll('.brand-info h1, .apk-topbar-brand-name').forEach((h1) => {
+      if (h1.dataset.brandAnimated === 'true') return;
+      h1.dataset.brandAnimated = 'true';
+      h1.classList.add('brand-wordmark-live');
+      const text = (h1.textContent || 'Ari-Control').trim();
+      const letters = text.split('').map((ch, i) => {
+        const cls = ch === '-' ? 'bw-dash' : 'bw-char';
+        return `<span class="${cls}" style="--i:${i}">${ch}</span>`;
+      }).join('');
+      h1.innerHTML = `
+        <span class="bw-text" aria-label="${text}">${letters}</span>
+        <span class="bw-glyph-window" aria-hidden="true">
+          <span class="bw-glyph-track">
+            <span class="bw-g g-pen">S/</span>
+            <span class="bw-g g-pct">%</span>
+            <span class="bw-g g-eur">€</span>
+            <span class="bw-g g-usd">$</span>
+            <span class="bw-g g-up">↗</span>
+            <span class="bw-g g-pen">S/</span>
+          </span>
+        </span>
+      `;
+    });
+  },
+
+  initSlidingIndicators() {
+    // 1. Sidebar Nav sliding pill
+    const navMenu = document.querySelector('.nav-menu');
+    if (navMenu && !navMenu.querySelector('.nav-sliding-pill')) {
+      const pill = document.createElement('div');
+      pill.className = 'nav-sliding-pill';
+      navMenu.insertBefore(pill, navMenu.firstChild);
+    }
+
+    // 2. Topbar Currency switcher sliding pill
+    const curPill = document.querySelector('.topbar .currency-filter-pill');
+    if (curPill && !curPill.querySelector('.cur-sliding-pill')) {
+      const pill = document.createElement('div');
+      pill.className = 'cur-sliding-pill';
+      curPill.insertBefore(pill, curPill.firstChild);
+    }
+
+    // 3. Loans sub-tabs sliding pill
+    const subTabs = document.querySelector('.prestamista-tabs-container');
+    if (subTabs && !subTabs.querySelector('.subtab-sliding-pill')) {
+      const pill = document.createElement('div');
+      pill.className = 'subtab-sliding-pill';
+      subTabs.insertBefore(pill, subTabs.firstChild);
+      subTabs.querySelectorAll('.prestamista-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(() => this.updateSlidingIndicators(), 20));
+      });
+    }
+
+    // 4. Modal Currency Pickers (Soles S/ <-> Euros €) sliding pill
+    document.querySelectorAll('.currency-picker-group').forEach(group => {
+      if (!group.querySelector('.modal-seg-pill')) {
+        const pill = document.createElement('div');
+        pill.className = 'modal-seg-pill';
+        group.insertBefore(pill, group.firstChild);
+      }
+      group.querySelectorAll('.currency-radio-btn').forEach(lbl => {
+        lbl.addEventListener('click', () => setTimeout(() => this.updateSlidingIndicators(), 25));
+      });
+    });
+
+    // 5. Quick Pay Mode Selector (Pago de Cuota <-> Solo Interés) sliding pill
+    document.querySelectorAll('.payment-mode-selector').forEach(group => {
+      if (!group.querySelector('.modal-seg-pill')) {
+        const pill = document.createElement('div');
+        pill.className = 'modal-seg-pill';
+        group.insertBefore(pill, group.firstChild);
+      }
+      group.querySelectorAll('.pay-mode-pill').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(() => this.updateSlidingIndicators(), 25));
+      });
+    });
+
+    document.querySelectorAll('.cur-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTimeout(() => this.updateSlidingIndicators(), 20));
+    });
+
+    // Sync sliding pills whenever any modal opens
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      const obs = new MutationObserver(() => {
+        if (backdrop.classList.contains('open') || backdrop.classList.contains('show') || backdrop.classList.contains('active')) {
+          setTimeout(() => this.updateSlidingIndicators(), 40);
+        }
+      });
+      obs.observe(backdrop, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    window.addEventListener('resize', () => this.updateSlidingIndicators());
+    setTimeout(() => this.updateSlidingIndicators(), 120);
+  },
+
+  updateSlidingIndicators() {
+    // Sidebar active button (use activeNav.offsetTop relative to .nav-menu — never double-add li.offsetTop!)
+    const navMenu = document.querySelector('.nav-menu');
+    const navPill = navMenu ? navMenu.querySelector('.nav-sliding-pill') : null;
+    const activeNav = navMenu ? navMenu.querySelector('.nav-item-btn.active') : null;
+    if (navPill && activeNav) {
+      const menuRect = navMenu.getBoundingClientRect();
+      const navRect = activeNav.getBoundingClientRect();
+      if (navRect.height > 0) {
+        navPill.style.height = `${navRect.height}px`;
+        navPill.style.transform = `translateY(${navRect.top - menuRect.top}px)`;
+        navPill.classList.add('ready');
+      }
+    }
+
+    // Currency switcher active button
+    const curGroup = document.querySelector('.topbar .currency-filter-pill');
+    const curPill = curGroup ? curGroup.querySelector('.cur-sliding-pill') : null;
+    const activeCur = curGroup ? curGroup.querySelector('.cur-pill-btn.active') : null;
+    if (curPill && activeCur) {
+      const groupRect = curGroup.getBoundingClientRect();
+      const curRect = activeCur.getBoundingClientRect();
+      if (curRect.width > 0) {
+        curPill.style.width = `${curRect.width}px`;
+        curPill.style.transform = `translateX(${curRect.left - groupRect.left - 3}px)`;
+      }
+    }
+
+    // Prestamista sub-tabs active button
+    const subTabs = document.querySelector('.prestamista-tabs-container');
+    const subPill = subTabs ? subTabs.querySelector('.subtab-sliding-pill') : null;
+    const activeSub = subTabs ? subTabs.querySelector('.prestamista-tab-btn.active') : null;
+    if (subPill && activeSub) {
+      const tabsRect = subTabs.getBoundingClientRect();
+      const subRect = activeSub.getBoundingClientRect();
+      if (subRect.width > 0) {
+        subPill.style.width = `${subRect.width}px`;
+        subPill.style.transform = `translateX(${subRect.left - tabsRect.left - 4}px)`;
+        subPill.classList.add('ready');
+      }
+    }
+
+    // Modal Currency Pickers sliding pill
+    document.querySelectorAll('.currency-picker-group').forEach(group => {
+      const pill = group.querySelector('.modal-seg-pill');
+      const active = group.querySelector('.currency-radio-btn.selected-pen, .currency-radio-btn.selected-eur')
+        || group.querySelector('input:checked')?.closest('.currency-radio-btn');
+      if (pill && active) {
+        const gRect = group.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.width > 0) {
+          pill.style.width = `${aRect.width}px`;
+          pill.style.height = `${aRect.height}px`;
+          pill.style.transform = `translate3d(${aRect.left - gRect.left}px, ${aRect.top - gRect.top}px, 0)`;
+          pill.classList.toggle('is-eur', active.classList.contains('selected-eur'));
+          pill.classList.add('ready');
+        }
+      }
+    });
+
+    // Quick Pay Mode Selector sliding pill
+    document.querySelectorAll('.payment-mode-selector').forEach(group => {
+      const pill = group.querySelector('.modal-seg-pill');
+      const active = group.querySelector('.pay-mode-pill.active');
+      if (pill && active) {
+        const gRect = group.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.width > 0) {
+          pill.style.width = `${aRect.width}px`;
+          pill.style.height = `${aRect.height}px`;
+          pill.style.transform = `translate3d(${aRect.left - gRect.left}px, ${aRect.top - gRect.top}px, 0)`;
+          pill.classList.toggle('is-interest', active.classList.contains('mode-interest'));
+          pill.classList.add('ready');
+        }
+      }
+    });
+
+    // Mobile floating navbar iOS 27 Liquid Glass stretch-slide pill
+    this.moveMobileDockPill(false);
+  },
+
+  initMobileDockLiquidPill() {
+    const dock = document.querySelector('.mobile-liquid-dock');
+    if (!dock) return;
+
+    let pill = dock.querySelector('.dock-liquid-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.className = 'dock-liquid-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      dock.insertBefore(pill, dock.firstChild);
+    }
+
+    this._dockPillState = { left: 0, width: 0, stretchTimer: null, dragging: false };
+
+    // Support interactive iOS 27 finger scrub/slide across the navbar with velocity-based liquid stretch
+    let startX = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let hasDragged = false;
+    let hoveredTab = null;
+
+    const getTabAtClientX = (clientX) => {
+      const tabs = Array.from(dock.querySelectorAll('.dock-tab-btn'));
+      let best = null;
+      let bestDist = Infinity;
+      tabs.forEach((btn) => {
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const dist = Math.abs(clientX - cx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = btn;
+        }
+      });
+      return best;
+    };
+
+    dock.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.dock-fab-btn')) return;
+      startX = e.clientX;
+      lastX = e.clientX;
+      lastT = performance.now();
+      hasDragged = false;
+      hoveredTab = e.target.closest('.dock-tab-btn');
+    });
+
+    dock.addEventListener('pointermove', (e) => {
+      if (!lastT) return;
+      const dxTotal = e.clientX - startX;
+      if (!hasDragged && Math.abs(dxTotal) < 8) return;
+
+      if (!hasDragged) {
+        hasDragged = true;
+        this._dockPillState.dragging = true;
+        if (this._dockPillState.stretchTimer) clearTimeout(this._dockPillState.stretchTimer);
+        pill.classList.remove('is-stretching');
+        pill.classList.add('is-dragging', 'ready');
+        try { dock.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      const now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      const vx = (e.clientX - lastX) / dt; // px/ms
+      lastX = e.clientX;
+      lastT = now;
+
+      const dockRect = dock.getBoundingClientRect();
+      const targetBtn = getTabAtClientX(e.clientX);
+      if (!targetBtn) return;
+
+      if (hoveredTab !== targetBtn) {
+        hoveredTab = targetBtn;
+        dock.querySelectorAll('.dock-tab-btn').forEach(b => b.classList.toggle('active', b === targetBtn));
+        if (navigator.vibrate) {
+          try { navigator.vibrate(10); } catch (_) {}
+        }
+      }
+
+      const baseWidth = Math.max(58, targetBtn.getBoundingClientRect().width);
+      const stretch = Math.min(34, Math.abs(vx) * 26);
+      const w = baseWidth + stretch;
+      const minLeft = 7;
+      const maxLeft = dockRect.width - w - 7;
+      const rawLeft = (e.clientX - dockRect.left) - w / 2;
+      const clampedLeft = Math.max(minLeft, Math.min(maxLeft, rawLeft));
+      const scaleY = Math.max(0.86, 1 - stretch * 0.0042);
+
+      pill.style.width = `${w}px`;
+      pill.style.transform = `translate3d(${clampedLeft}px, 0, 0) scaleY(${scaleY.toFixed(3)})`;
+      this._dockPillState.left = clampedLeft;
+      this._dockPillState.width = w;
+    });
+
+    const finishDrag = (e) => {
+      if (!lastT) return;
+      lastT = 0;
+      if (!hasDragged) return;
+      hasDragged = false;
+      this._dockPillState.dragging = false;
+      pill.classList.remove('is-dragging');
+      try { dock.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      const finalBtn = hoveredTab || getTabAtClientX(e.clientX);
+      if (finalBtn && finalBtn.dataset.tab) {
+        if (finalBtn.dataset.tab !== this.currentTab) {
+          this.switchTab(finalBtn.dataset.tab);
+        } else {
+          this.moveMobileDockPill(false);
+        }
+      } else {
+        this.moveMobileDockPill(false);
+      }
+    };
+
+    dock.addEventListener('pointerup', finishDrag);
+    dock.addEventListener('pointercancel', finishDrag);
+
+    setTimeout(() => this.moveMobileDockPill(false), 120);
+  },
+
+  moveMobileDockPill(animateStretch = true) {
+    const dock = document.querySelector('.mobile-liquid-dock');
+    if (!dock) return;
+    const pill = dock.querySelector('.dock-liquid-pill');
+    const activeBtn = dock.querySelector('.dock-tab-btn.active');
+    if (!pill || !activeBtn) return;
+
+    const dockRect = dock.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    if (dockRect.width === 0 || btnRect.width === 0) return;
+
+    const targetLeft = btnRect.left - dockRect.left;
+    const targetWidth = btnRect.width;
+    const state = this._dockPillState || { left: targetLeft, width: targetWidth, stretchTimer: null, dragging: false };
+    this._dockPillState = state;
+
+    if (state.dragging) return;
+    if (state.stretchTimer) {
+      clearTimeout(state.stretchTimer);
+      state.stretchTimer = null;
+    }
+
+    const movedDist = Math.abs(targetLeft - state.left);
+    if (animateStretch && state.width > 0 && movedDist > 12) {
+      // Phase 1: Elastic liquid stretch toward target (iOS 27 Liquid Glass feel)
+      const stretchSpan = Math.min(targetWidth + movedDist * 0.48, dockRect.width * 0.56);
+      const goingRight = targetLeft > state.left;
+      const stretchLeft = goingRight
+        ? Math.min(state.left + movedDist * 0.16, targetLeft + targetWidth - stretchSpan)
+        : Math.max(targetLeft, state.left + state.width - stretchSpan);
+
+      pill.classList.add('ready', 'is-stretching');
+      pill.style.width = `${stretchSpan}px`;
+      pill.style.transform = `translate3d(${stretchLeft}px, 0, 0) scaleY(0.87)`;
+
+      // Phase 2: Elastic spring snap into exact target tab
+      state.stretchTimer = setTimeout(() => {
+        pill.classList.remove('is-stretching');
+        pill.style.width = `${targetWidth}px`;
+        pill.style.transform = `translate3d(${targetLeft}px, 0, 0) scaleY(1)`;
+        state.left = targetLeft;
+        state.width = targetWidth;
+      }, 125);
+    } else {
+      pill.classList.remove('is-stretching');
+      pill.style.width = `${targetWidth}px`;
+      pill.style.transform = `translate3d(${targetLeft}px, 0, 0) scaleY(1)`;
+      pill.classList.add('ready');
+      state.left = targetLeft;
+      state.width = targetWidth;
     }
   },
 
@@ -335,18 +706,45 @@ const App = {
       buildOptions();
     });
 
-    // Close open dropdown menus when clicking outside or resizing
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.custom-select-wrapper') && !e.target.closest('.custom-select-menu')) {
-        document.querySelectorAll('.custom-select-wrapper.open').forEach(w => w.classList.remove('open'));
-        document.querySelectorAll('.custom-select-menu.open').forEach(m => m.classList.remove('open'));
-      }
-    });
+    // Close open dropdown menus when clicking outside, resizing, or scrolling the page
+    if (!this._customSelectGlobalBound) {
+      this._customSelectGlobalBound = true;
 
-    window.addEventListener('resize', () => {
-      document.querySelectorAll('.custom-select-wrapper.open').forEach(w => w.classList.remove('open'));
-      document.querySelectorAll('.custom-select-menu.open').forEach(m => m.classList.remove('open'));
-    });
+      const closeAllFloatingMenus = () => {
+        document.querySelectorAll('.custom-select-wrapper.open').forEach(w => {
+          w.classList.remove('open');
+          const trig = w.querySelector('.custom-select-trigger');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+        });
+        document.querySelectorAll('.custom-select-menu.open').forEach(m => m.classList.remove('open'));
+        document.querySelectorAll('.custom-date-wrapper.open').forEach(w => w.classList.remove('open'));
+        document.querySelectorAll('.custom-date-popover.open').forEach(p => p.classList.remove('open'));
+      };
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.custom-select-wrapper') && !e.target.closest('.custom-select-menu')) {
+          document.querySelectorAll('.custom-select-wrapper.open').forEach(w => {
+            w.classList.remove('open');
+            const trig = w.querySelector('.custom-select-trigger');
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+          });
+          document.querySelectorAll('.custom-select-menu.open').forEach(m => m.classList.remove('open'));
+        }
+      });
+
+      window.addEventListener('resize', closeAllFloatingMenus);
+
+      // Capture scroll on window or any scrollable container, ignoring scroll inside the dropdown menu itself
+      document.addEventListener('scroll', (e) => {
+        const target = e.target;
+        if (target && target.closest && (target.closest('.custom-select-menu') || target.closest('.custom-date-popover'))) {
+          return;
+        }
+        if (document.querySelector('.custom-select-menu.open, .custom-date-popover.open')) {
+          closeAllFloatingMenus();
+        }
+      }, { capture: true, passive: true });
+    }
   },
 
   syncAllCustomSelects() {
@@ -755,6 +1153,7 @@ const App = {
     document.querySelectorAll('.nav-item-btn[data-tab], .dock-tab-btn[data-tab]').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === tabName);
     });
+    this.moveMobileDockPill(true);
 
     // Update views
     document.querySelectorAll('.view-section').forEach(view => {
@@ -773,8 +1172,17 @@ const App = {
 
     const info = titles[tabName] || titles.dashboard;
     const titleEl = document.getElementById('page-title');
+    const apkTitleEl = document.getElementById('apk-section-title');
     const descEl = document.getElementById('page-description');
-    if (titleEl) titleEl.textContent = info.title;
+    const animateTitle = (el, text) => {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('title-swap-anim');
+      void el.offsetWidth;
+      el.classList.add('title-swap-anim');
+    };
+    animateTitle(titleEl, info.title);
+    animateTitle(apkTitleEl, info.title);
     if (descEl) descEl.innerHTML = info.desc;
 
     if (tabName === 'dashboard') {
@@ -793,6 +1201,7 @@ const App = {
     if (sidebar) sidebar.classList.remove('open');
     if (overlay) overlay.classList.remove('open');
 
+    this.updateSlidingIndicators();
     window.scrollTo(0, 0);
   },
 
@@ -802,7 +1211,7 @@ const App = {
     localStorage.setItem('finanflow_active_currency', cur);
     this.applyActiveCurrencyUI();
     this.refreshDashboard();
-    Utils.showToast(`Cambiado al apartado de ${cur === 'PEN' ? 'Soles (S/)' : 'Euros (€)'}`, 'info');
+    // Silent switch — sliding indicator already reflects active currency
   },
 
   bindCurrencySwitchers() {
@@ -1220,7 +1629,7 @@ const App = {
 
   updateAndroidStatusBar(theme) {
     const isDark = theme === 'dark';
-    const color = isDark ? '#0b0e14' : '#ffffff';
+    const color = isDark ? '#101114' : '#f3f4f6';
     const metaThemes = document.querySelectorAll('meta[name="theme-color"]');
     metaThemes.forEach(m => m.setAttribute('content', color));
 
@@ -1239,37 +1648,214 @@ const App = {
     }
   },
 
-  bindThemeToggle() {
+  syncThemeUI(theme) {
+    const isLight = theme === 'light';
     const toggleBtn = document.getElementById('theme-toggle-btn');
-    const updateBtnState = (theme) => {
-      if (!toggleBtn) return;
-      const isLight = theme === 'light';
+    if (toggleBtn) {
       toggleBtn.title = isLight ? 'Cambiar a Modo Oscuro' : 'Cambiar a Modo Claro';
       const sunIcon = toggleBtn.querySelector('.icon-sun');
       const moonIcon = toggleBtn.querySelector('.icon-moon');
       if (sunIcon) sunIcon.style.display = isLight ? 'none' : 'block';
       if (moonIcon) moonIcon.style.display = isLight ? 'block' : 'none';
-      this.updateAndroidStatusBar(theme);
+    }
+
+    const apkThemeTitle = document.getElementById('apk-menu-theme-title');
+    const apkThemeSub = document.getElementById('apk-menu-theme-sub');
+    const apkSun = document.getElementById('apk-menu-icon-sun');
+    const apkMoon = document.getElementById('apk-menu-icon-moon');
+    if (apkThemeTitle) apkThemeTitle.textContent = isLight ? 'Modo Oscuro' : 'Modo Claro';
+    if (apkThemeSub) apkThemeSub.textContent = isLight ? 'Cambiar a tema Zafiro oscuro' : 'Cambiar a tema Perla claro';
+    if (apkSun) apkSun.style.display = isLight ? 'none' : 'block';
+    if (apkMoon) apkMoon.style.display = isLight ? 'block' : 'none';
+
+    this.updateAndroidStatusBar(theme);
+  },
+
+  toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    try { localStorage.setItem('finanflow_theme', newTheme); } catch(e){}
+    this.syncThemeUI(newTheme);
+    if (typeof ReportsModule !== 'undefined' && ReportsModule.renderCharts) {
+      ReportsModule.renderCharts();
+    }
+  },
+
+  initApkLogoQuickMenu() {
+    const logoBtn = document.getElementById('apk-topbar-logo-btn');
+    if (!logoBtn) return;
+
+    let menu = document.getElementById('apk-logo-menu');
+    if (!menu) {
+      menu = document.createElement('div');
+      menu.id = 'apk-logo-menu';
+      menu.className = 'apk-logo-menu';
+      menu.setAttribute('role', 'menu');
+      menu.innerHTML = `
+        <div class="apk-logo-menu-head">
+          <img src="./icons/logo-a-mark.svg?v=3.2.5" alt="">
+          <span>Ari-Control · Opciones</span>
+        </div>
+        <button type="button" class="apk-logo-menu-item" data-action="theme" role="menuitem">
+          <span class="apk-logo-menu-ico">
+            <svg id="apk-menu-icon-sun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="apk-menu-icon-moon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </span>
+          <span class="apk-logo-menu-text">
+            <strong id="apk-menu-theme-title">Modo Claro</strong>
+            <small id="apk-menu-theme-sub">Cambiar apariencia</small>
+          </span>
+        </button>
+        <button type="button" class="apk-logo-menu-item" data-action="excel" role="menuitem">
+          <span class="apk-logo-menu-ico">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </span>
+          <span class="apk-logo-menu-text">
+            <strong>Descargar Excel</strong>
+            <small>Exportar reporte (.xlsx)</small>
+          </span>
+        </button>
+        <button type="button" class="apk-logo-menu-item" data-action="update" role="menuitem">
+          <span class="apk-logo-menu-ico">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </span>
+          <span class="apk-logo-menu-text">
+            <strong>Buscar actualizaciones</strong>
+            <small>Comprobar versión OTA</small>
+          </span>
+        </button>
+      `;
+      document.body.appendChild(menu);
+    }
+
+    this.syncThemeUI(document.documentElement.getAttribute('data-theme') || 'dark');
+
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      logoBtn.classList.remove('menu-open');
     };
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('finanflow_theme', newTheme);
-        updateBtnState(newTheme);
-        this.updateAndroidStatusBar(newTheme);
-        if (typeof ReportsModule !== 'undefined' && ReportsModule.renderCharts) {
-          ReportsModule.renderCharts();
+    const openMenu = () => {
+      this.syncThemeUI(document.documentElement.getAttribute('data-theme') || 'dark');
+      const rect = logoBtn.getBoundingClientRect();
+      menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+      menu.style.left = `${Math.max(12, Math.round(rect.left))}px`;
+      menu.classList.add('open');
+      logoBtn.classList.add('menu-open');
+    };
+
+    let pressTimer = null;
+    let startX = 0;
+    let startY = 0;
+    let longPressTriggered = false;
+
+    const cancelPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      logoBtn.classList.remove('is-pressing');
+    };
+
+    logoBtn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      return false;
+    });
+
+    logoBtn.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      longPressTriggered = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      logoBtn.classList.add('is-pressing');
+      pressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        logoBtn.classList.remove('is-pressing');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(18); } catch (_) {}
         }
-      });
+        if (menu.classList.contains('open')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      }, 420);
+    });
+
+    logoBtn.addEventListener('pointermove', (e) => {
+      if (!pressTimer) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
+        cancelPress();
+      }
+    });
+
+    logoBtn.addEventListener('pointerup', cancelPress);
+    logoBtn.addEventListener('pointercancel', cancelPress);
+    logoBtn.addEventListener('pointerleave', cancelPress);
+
+    logoBtn.addEventListener('click', (e) => {
+      if (longPressTriggered) {
+        e.preventDefault();
+        longPressTriggered = false;
+        return;
+      }
+      if (menu.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+
+    menu.addEventListener('click', (e) => {
+      const btn = e.target.closest('.apk-logo-menu-item');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      closeMenu();
+      if (action === 'theme') {
+        this.toggleTheme();
+      } else if (action === 'excel') {
+        if (typeof ReportsModule !== 'undefined' && typeof ReportsModule.exportToExcelWithPivot === 'function') {
+          ReportsModule.exportToExcelWithPivot();
+        }
+      } else if (action === 'update') {
+        if (typeof OTAManager !== 'undefined' && typeof OTAManager.check === 'function') {
+          OTAManager.check(true);
+        } else {
+          this.checkAppUpdate();
+        }
+      }
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (menu.classList.contains('open') && !e.target.closest('#apk-logo-menu') && !e.target.closest('#apk-topbar-logo-btn')) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+  },
+
+  bindThemeToggle() {
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => this.toggleTheme());
 
       const savedTheme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('finanflow_theme') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTheme);
       try { localStorage.setItem('finanflow_theme', savedTheme); } catch(e){}
-      updateBtnState(savedTheme);
-      this.updateAndroidStatusBar(savedTheme);
+      this.syncThemeUI(savedTheme);
 
       // Listen for Android OS theme changes when user has no manual override
       if (window.matchMedia) {
@@ -1277,8 +1863,7 @@ const App = {
           if (!localStorage.getItem('finanflow_theme')) {
             const osTheme = e.matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', osTheme);
-            updateBtnState(osTheme);
-            this.updateAndroidStatusBar(osTheme);
+            this.syncThemeUI(osTheme);
           }
         });
       }

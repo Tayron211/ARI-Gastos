@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Gastos & Presupuestos | Ari-Control</title>
   <meta name="description"
     content="Control de préstamos, seguimiento de pagos de solo intereses, cuotas, gastos y divisas en tiempo real.">
@@ -16,8 +16,8 @@
 
   <!-- PWA & Mobile Native WebApp Capabilities -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
   <!-- Chart.js & SheetJS CDN -->
@@ -50,28 +50,28 @@
         try { localStorage.setItem('finanflow_theme', savedTheme); } catch(e){}
       }
       document.documentElement.setAttribute('data-theme', savedTheme);
+      if (window.AndroidApp || window.AndroidBridge) { document.documentElement.classList.add('is-native-apk'); }
     })();
   </script>
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="css/main.css?v=2.3.4">
-  <link rel="stylesheet" href="css/components.css?v=2.3.4">
+  <link rel="stylesheet" href="css/components.css?v=3.4.1">
+  <link rel="stylesheet" href="css/mesa-theme.css?v=3.8.9">
 </head>
 
 <body data-page="expenses" class="splash-active">
 
-  <!-- Elegant Minimalist Splash Screen -->
+      <!-- Splash Screen Cinematográfico 5 Actos (Perla en Claro / Zafiro en Oscuro) -->
   <div id="app-splash-screen" class="app-splash-screen" aria-hidden="true">
-    <div class="splash-content">
-      <div class="splash-logo-wrapper">
-        <img src="icons/icon-192.png" alt="Ari-Control" class="splash-logo" />
-      </div>
-      <h1 class="splash-title">Ari-Control</h1>
-      <div class="splash-loader-bar">
-        <div class="splash-loader-progress"></div>
-      </div>
+    <canvas id="splash-canvas"></canvas>
+    <div class="splash-title-block" id="splash-title-block">
+      <div class="splash-wordmark" id="splash-wordmark"></div>
+      <div class="splash-rule"></div>
+      <div class="splash-tagline">FINANZAS · PRÉSTAMOS · DIVISAS</div>
     </div>
   </div>
+  <script src="js/splash.js?v=3.5.0"></script>
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
@@ -83,7 +83,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-icon">
-          <img src="icons/icon-192.png?v=2" alt="Ari-Control Logo">
+          <img src="icons/logo-a-mark.svg?v=3.2.5" alt="Ari-Control">
         </div>
         <div class="brand-info">
           <h1>Ari-Control</h1>
@@ -184,6 +184,7 @@
       <!-- TOP FLOATING HEADER -->
       <header class="topbar">
         <div class="topbar-left">
+          <button class="apk-topbar-logo-btn" id="apk-topbar-logo-btn" type="button" aria-label="Mantén presionado para opciones rápidas" title="Mantén presionado para opciones rápidas"><img src="./icons/logo-a-mark.svg?v=3.2.5" alt="Ari-Control" draggable="false"><span class="apk-topbar-brand-name">Ari-Control</span></button>
           <div class="page-title-group">
             <div style="display: flex; align-items: center; gap: 8px;">
               <h2 id="page-title">Centro de Control</h2>
@@ -199,7 +200,7 @@
           <!-- Live Real-Time Currency Ticker -->
           <div class="live-ticker-pill" id="live-ticker-pill" title="Cotizaciones en vivo. Clic para abrir conversor.">
             <span class="live-pulse-dot"></span>
-            <span id="ticker-rates-text"><span style="display:inline-flex; align-items:center; background:#ffffff; padding:1px 4px; border-radius:3px; vertical-align:middle; margin-right:5px; box-shadow:0 1px 2px rgba(0,0,0,0.06);"><img src="./icons/bcp-logo.svg" alt="BCP" style="height:9px; width:auto; display:block;" /></span><strong>Dólar:</strong> C S/ 3.525 &bull; V S/ 3.540 &nbsp;<span style="color:var(--border-color);">&bull;</span>&nbsp; <strong>Euro:</strong> C S/ 3.843 &bull; V S/ 3.989</span>
+            <span id="ticker-rates-text"><span class="bcp-ticker-wrap"><span class="bcp-ticker-logo"><img src="./icons/bcp-logo.svg" alt="BCP" /></span><span class="bcp-ticker-sep"></span><span class="bcp-ticker-group"><strong class="bcp-ticker-cur">USD</strong><span class="bcp-ticker-kv"><em class="is-buy">C</em> S/ 3.525</span><span class="bcp-ticker-kv"><em class="is-sell">V</em> S/ 3.540</span></span><span class="bcp-ticker-sep"></span><span class="bcp-ticker-group"><strong class="bcp-ticker-cur">EUR</strong><span class="bcp-ticker-kv"><em class="is-buy">C</em> S/ 3.843</span><span class="bcp-ticker-kv"><em class="is-sell">V</em> S/ 3.989</span></span></span></span>
           </div>
 
           <!-- Push Notifications Bell -->
@@ -232,6 +233,7 @@
 
       <!-- BODY VIEWS CONTAINER -->
       <div class="content-body">
+        <div class="apk-section-heading" id="apk-section-heading"><h2 id="apk-section-title">Centro de Control</h2></div>
 
         <!-- ===================================================================
              VIEW 1: DASHBOARD
@@ -446,22 +448,8 @@
             </div>
 
             <!-- Expenses Table -->
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Concepto & Notas</th>
-                    <th>Categoría</th>
-                    <th>Método de Pago</th>
-                    <th>Fecha</th>
-                    <th>Monto</th>
-                    <th style="text-align: right;">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="expenses-table-body">
-                  <!-- Rendered dynamically -->
-                </tbody>
-              </table>
+            <div class="expenses-bank-list" id="expenses-table-body">
+              <!-- Rendered dynamically -->
             </div>
 
             <!-- Empty State -->
@@ -737,10 +725,10 @@
               <!-- Result Breakdown -->
               <div class="simulator-result-box">
                 <div>
-                  <div style="font-size: 0.74rem; color: var(--accent-aqua); text-transform: uppercase; font-weight: 800; letter-spacing: 0.06em;">Proyección Financiera</div>
+                  <div style="font-size: 0.74rem; color: var(--text-aqua); text-transform: uppercase; font-weight: 800; letter-spacing: 0.06em;">Proyección Financiera</div>
                   <div class="sim-highlight-card">
                     <div style="font-size: 0.78rem; color: var(--text-secondary);">Monto de cada Cuota (Capital + Interés):</div>
-                    <div style="font-family: var(--font-heading); font-size: 1.9rem; font-weight: 800; color: var(--accent-aqua);" id="sim-res-cuota">S/ 50.00</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.9rem; font-weight: 800; color: var(--text-aqua);" id="sim-res-cuota">S/ 50.00</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;" id="sim-res-cuota-detail">24 cuotas diarias</div>
                   </div>
 
@@ -798,7 +786,7 @@
             </div>
 
             <!-- BCP Official Exchange Rate Live Capsule -->
-            <div class="bcp-live-capsule" style="background: var(--bg-card); border: 1px solid rgba(45, 212, 191, 0.28); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+            <div class="bcp-live-capsule" style="background: var(--card-bg); border: 1px solid rgba(45, 212, 191, 0.28); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <div style="background: #ffffff; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); flex-shrink: 0;">
@@ -818,7 +806,7 @@
               <!-- 2 Currency Rate Columns -->
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
                 <!-- Dólar Card -->
-                <div style="background: rgba(15, 23, 42, 0.03); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px;">
+                <div class="bcp-rate-card">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-secondary);">DÓLAR (USD / PEN)</span>
                     <span style="font-size: 0.70rem; color: var(--text-muted); font-weight: 600;">BCP Perú</span>
@@ -830,13 +818,13 @@
                     </div>
                     <div style="text-align: right;">
                       <span style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Venta</span>
-                      <span id="bcp-usd-sale" style="font-size: 1.15rem; font-weight: 800; color: var(--accent-aqua);">S/ 3.540</span>
+                      <span id="bcp-usd-sale" style="font-size: 1.15rem; font-weight: 800; color: var(--text-aqua);">S/ 3.540</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Euro Card -->
-                <div style="background: rgba(15, 23, 42, 0.03); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px;">
+                <div class="bcp-rate-card">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-secondary);">EURO (EUR / PEN)</span>
                     <span style="font-size: 0.70rem; color: var(--text-muted); font-weight: 600;">BCP Mercado</span>
@@ -848,7 +836,7 @@
                     </div>
                     <div style="text-align: right;">
                       <span style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Venta</span>
-                      <span id="bcp-eur-sale" style="font-size: 1.15rem; font-weight: 800; color: var(--accent-aqua);">S/ 3.989</span>
+                      <span id="bcp-eur-sale" style="font-size: 1.15rem; font-weight: 800; color: var(--text-aqua);">S/ 3.989</span>
                     </div>
                   </div>
                 </div>
@@ -892,7 +880,7 @@
 
                 <!-- Result Box -->
                 <div class="converter-result-display">
-                  <div style="font-size: 0.78rem; color: var(--accent-aqua); text-transform: uppercase; font-weight: 800; letter-spacing: 0.06em;">
+                  <div style="font-size: 0.78rem; color: var(--text-aqua); text-transform: uppercase; font-weight: 800; letter-spacing: 0.06em;">
                     Resultado Convertido</div>
                   <div class="converter-result-amount" id="conv-result-val">S/ 410.00</div>
                   <div style="display: flex; gap: 14px; font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; flex-wrap: wrap; justify-content: center;">
@@ -1346,21 +1334,8 @@
         <div id="schedule-summary-box" style="margin-bottom: 16px;"></div>
 
         <!-- Schedule Table -->
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>N° Cuota</th>
-                <th>Fecha Vencimiento</th>
-                <th>Monto Cuota</th>
-                <th>Estado</th>
-                <th style="text-align: right;">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="schedule-table-body">
-              <!-- Rendered dynamically -->
-            </tbody>
-          </table>
+        <div class="schedule-cards-list" id="schedule-table-body">
+          <!-- Rendered dynamically -->
         </div>
       </div>
       <div class="modal-footer">
@@ -1386,7 +1361,7 @@
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div class="modal-body" style="padding: 16px 12px; background: rgba(0,0,0,0.25);">
+      <div class="modal-body" style="padding: 16px 12px;">
         <!-- Thermal Ticket -->
         <div class="receipt-paper" id="receipt-paper-content">
           <!-- Rendered dynamically -->
@@ -1431,7 +1406,7 @@
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center;">
               <span style="font-size: 0.78rem; color: var(--text-muted);">Saldo Pendiente por Cobrar:</span>
-              <strong id="amortize-current-balance" style="color: var(--accent-aqua); font-size: 1.1rem; font-family: var(--font-heading);">S/ 0.00</strong>
+              <strong id="amortize-current-balance" style="color: var(--text-aqua); font-size: 1.1rem; font-family: var(--font-heading);">S/ 0.00</strong>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.76rem; color: var(--text-muted);">Cuota regular pactada:</span>
@@ -1641,7 +1616,7 @@
       </div>
       <div class="modal-body" style="padding: 16px;">
         <div style="padding: 12px; border-radius: var(--radius-md); background: rgba(20, 184, 166, 0.08); border: 1px solid rgba(20, 184, 166, 0.25); margin-bottom: 14px;">
-          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent-aqua); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Novedades y Mejoras:</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-aqua); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Novedades y Mejoras:</div>
           <ul id="modal-update-changelog" style="margin: 0; padding-left: 18px; font-size: 0.8rem; color: var(--text-primary); line-height: 1.5;">
             <!-- Rendered dynamically -->
           </ul>
@@ -1650,7 +1625,7 @@
         <div id="update-download-progress-box" style="display: none; margin-bottom: 14px;">
           <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px;">
             <span id="update-progress-label" style="color: var(--text-secondary);">Descargando actualización...</span>
-            <span id="update-progress-percent" style="font-weight: 700; color: var(--accent-aqua);">0%</span>
+            <span id="update-progress-percent" style="font-weight: 700; color: var(--text-aqua);">0%</span>
           </div>
           <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;">
             <div id="update-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #14b8a6, #2dd4bf); transition: width 0.2s ease;"></div>
@@ -1675,35 +1650,16 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- JavaScript Modules -->
-  <script src="js/utils.js?v=2.9.2"></script>
+  <script src="js/utils.js?v=3.8.8"></script>
   <script src="js/storage.js?v=2.9.2"></script>
-  <script src="js/expenses.js?v=2.9.2"></script>
-  <script src="js/loans.js?v=2.9.2"></script>
+  <script src="js/expenses.js?v=3.7.0"></script>
+  <script src="js/loans.js?v=3.8.8"></script>
   <script src="js/converter.js?v=2.9.2"></script>
-  <script src="js/reports.js?v=2.9.2"></script>
-  <script src="js/notifications.js?v=2.9.2"></script>
-  <script src="js/app.js?v=2.9.2"></script>
-  <script src="js/pwa.js?v=2.9.2"></script>
-
-  <!-- Fail-Safe Inmune: Ocultar Splash Screen en caso de cualquier retraso -->
-  <script>
-    (function() {
-      var forceDismiss = function() {
-        var splash = document.getElementById('app-splash-screen');
-        if (splash && !splash.classList.contains('fade-out')) {
-          splash.classList.add('fade-out');
-          document.body.classList.remove('splash-active');
-          setTimeout(function() {
-            if (splash.parentNode) splash.parentNode.removeChild(splash);
-          }, 400);
-        }
-      };
-      setTimeout(forceDismiss, 1200);
-      window.addEventListener('load', function() {
-        setTimeout(forceDismiss, 400);
-      });
-    })();
-  </script>
+  <script src="js/reports.js?v=3.5.1"></script>
+  <script src="js/notifications.js?v=3.8.9"></script>
+  <script src="js/app.js?v=3.8.0"></script>
+  <script src="js/pwa.js?v=3.8.4"></script>
+  <script src="js/ota.js?v=3.6.0"></script>
 </body>
 
 </html>

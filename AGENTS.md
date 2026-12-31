@@ -13,3 +13,8 @@
 3. **ROL DEL SISTEMA:**
    - El usuario es un **prestamista en Perú** que otorga préstamos (cobros diarios, semanales, quincenales y mensuales en Soles S/) con intereses y cuotas.
    - También mantiene un estricto control de sus **gastos personales** (separación estricta de divisas PEN y EUR).
+
+## 🔄 SINCRONIZACIÓN AUTOMÁTICA CON GITHUB Y CLOUDFLARE
+4. **SUBIDA AUTOMÁTICA A GITHUB EN CADA MODIFICACIÓN:**
+   - Cada modificación de código, estilo, APK o despliegue que se realice en este proyecto **debe subirse automáticamente a GitHub** (`origin main`) además de desplegarse en Cloudflare Pages.
+   - El script `deploy_ota.ps1` automatiza el despliegue a Cloudflare Pages y el `git add / commit / push` hacia `origin main`. Mantener `README.md` actualizado con las novedades cuando haya cambios relevantes.

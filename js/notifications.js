@@ -12,13 +12,22 @@ const NotificationsController = {
     this.bindEvents();
     this.updateUI();
 
-    if (this.isGranted()) {
+    // In Native Android APK, ensure push notifications are enabled by default without manual button
+    const isNativeApk = !!(window.AndroidApp || window.AndroidBridge);
+    if (isNativeApk && !this.isGranted() && window.AndroidApp && typeof window.AndroidApp.requestNotificationPermission === 'function') {
+      try {
+        window.AndroidApp.requestNotificationPermission();
+        this.permission = 'granted';
+      } catch (e) {}
+    }
+
+    if (this.isGranted() || isNativeApk) {
       setTimeout(() => this.checkDailyAlerts(false), 1500);
     }
 
     if (!this.checkIntervalId) {
       this.checkIntervalId = setInterval(() => {
-        if (this.isGranted()) {
+        if (this.isGranted() || isNativeApk) {
           this.checkDailyAlerts(false);
         }
       }, 20 * 60 * 1000);
@@ -114,17 +123,200 @@ const NotificationsController = {
   bindEvents() {
     const btnBell = document.getElementById('btn-toggle-notifications');
     if (btnBell) {
-      btnBell.addEventListener('click', () => {
-        this.openNotificationModal();
+      btnBell.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleDropdown();
       });
     }
+
+    document.addEventListener('click', (e) => {
+      if (this.dropdownEl && this.dropdownEl.classList.contains('open')) {
+        if (!e.target.closest('#notif-dropdown') && !e.target.closest('#btn-toggle-notifications')) {
+          this.closeDropdown();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.dropdownEl && this.dropdownEl.classList.contains('open')) {
+        this.closeDropdown();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (this.dropdownEl && this.dropdownEl.classList.contains('open')) {
+        this.positionDropdown();
+      }
+    });
 
     window.addEventListener('storage', () => this.updateUI());
   },
 
+  ensureDropdown() {
+    if (this.dropdownEl && document.body.contains(this.dropdownEl)) return this.dropdownEl;
+    const el = document.createElement('div');
+    el.id = 'notif-dropdown';
+    el.className = 'notif-dropdown';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Notificaciones');
+    document.body.appendChild(el);
+    this.dropdownEl = el;
+    return el;
+  },
+
+  positionDropdown() {
+    const btn = document.getElementById('btn-toggle-notifications');
+    const el = this.ensureDropdown();
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const dropW = Math.min(372, window.innerWidth - 20);
+    const rightGap = Math.max(10, window.innerWidth - rect.right);
+    el.style.width = `${dropW}px`;
+    el.style.top = `${rect.bottom + 8}px`;
+    el.style.right = `${Math.min(rightGap, window.innerWidth - dropW - 10)}px`;
+  },
+
+  toggleDropdown() {
+    const el = this.ensureDropdown();
+    if (el.classList.contains('open')) {
+      this.closeDropdown();
+    } else {
+      this.renderDropdownContent();
+      this.positionDropdown();
+      requestAnimationFrame(() => el.classList.add('open'));
+    }
+  },
+
+  closeDropdown() {
+    if (this.dropdownEl) this.dropdownEl.classList.remove('open');
+  },
+
   openNotificationModal() {
-    this.updateModalContent();
-    App.openModal('modal-notifications');
+    this.toggleDropdown();
+  },
+
+  renderDropdownContent() {
+    const el = this.ensureDropdown();
+    const summary = this.getTodaySummary();
+    const hasAny = summary.overdueCount > 0 || summary.cobrosCount > 0 || summary.pagosCount > 0;
+
+    const esc = (str) => {
+      const d = document.createElement('div');
+      d.textContent = str || '';
+      return d.innerHTML;
+    };
+
+    const getDaysLate = (loan) => {
+      if (typeof loan.daysOverdue === 'number' && loan.daysOverdue > 0) return loan.daysOverdue;
+      if (typeof loan.daysLate === 'number' && loan.daysLate > 0) return loan.daysLate;
+      const dueStr = loan.nextCuota && loan.nextCuota.date ? loan.nextCuota.date : loan.nextPaymentDate;
+      if (!dueStr) return 0;
+      const diff = Math.floor((new Date(summary.todayStr + 'T00:00:00') - new Date(dueStr + 'T00:00:00')) / 86400000);
+      return diff > 0 ? diff : 0;
+    };
+
+    let itemsHtml = '';
+    if (!hasAny) {
+      itemsHtml = `
+        <div class="notif-drop-empty">
+          <span class="notif-dot emerald"></span>
+          <div class="notif-drop-text">
+            <strong>Todo al día</strong>
+            <small>No tienes cobros vencidos ni cuotas pendientes para hoy.</small>
+          </div>
+        </div>
+      `;
+    } else {
+      // 1. Moras (Overdue loans — clear debtor, cuota, amount & days overdue)
+      if (summary.overdueCount > 0) {
+        const shownOverdues = summary.overdues.slice(0, 3);
+        shownOverdues.forEach(o => {
+          const cuotaNum = (o.nextCuota && (o.nextCuota.installmentNumber || o.nextCuota.number)) || (Number(o.paidInstallments || 0) + 1);
+          const totalC = Number(o.totalInstallments || 1);
+          const monto = o.nextCuota ? Number(o.nextCuota.amount) : Number(o.installmentAmount || o.remainingAmount || 0);
+          const late = getDaysLate(o);
+          const lateTxt = late > 0 ? ` · ${late}d de atraso` : ' · Vencido';
+          itemsHtml += `
+            <div class="notif-drop-item overdue" onclick="NotificationsController.closeDropdown(); App.switchTab('loans'); LoansModule.switchSubTab('agenda');">
+              <span class="notif-dot rose"></span>
+              <div class="notif-drop-text">
+                <strong>Mora · ${esc(o.clientName)}</strong>
+                <small>Cuota #${cuotaNum}/${totalC} · ${Utils.formatCurrency(monto, o.currency || 'PEN')}${lateTxt}</small>
+              </div>
+              <span class="notif-drop-go">Cobrar</span>
+            </div>
+          `;
+        });
+        if (summary.overdueCount > 3) {
+          itemsHtml += `
+            <div class="notif-drop-item overdue" onclick="NotificationsController.closeDropdown(); App.switchTab('loans'); LoansModule.switchSubTab('agenda');">
+              <span class="notif-dot rose"></span>
+              <div class="notif-drop-text">
+                <strong>+${summary.overdueCount - 3} préstamo(s) más en mora</strong>
+                <small>Toca para revisar toda la agenda vencida</small>
+              </div>
+              <span class="notif-drop-go">Ver</span>
+            </div>
+          `;
+        }
+      }
+
+      // 2. Cobros programados para hoy
+      if (summary.cobrosCount > 0) {
+        const shownToday = summary.cobrosToday.slice(0, 3);
+        shownToday.forEach(c => {
+          const cuotaNum = (c.nextCuota && (c.nextCuota.installmentNumber || c.nextCuota.number)) || (Number(c.paidInstallments || 0) + 1);
+          const totalC = Number(c.totalInstallments || 1);
+          const monto = c.nextCuota ? Number(c.nextCuota.amount) : Number(c.installmentAmount || 0);
+          itemsHtml += `
+            <div class="notif-drop-item due-today" onclick="NotificationsController.closeDropdown(); App.switchTab('loans'); LoansModule.switchSubTab('agenda');">
+              <span class="notif-dot aqua"></span>
+              <div class="notif-drop-text">
+                <strong>Cobro hoy · ${esc(c.clientName)}</strong>
+                <small>Cuota #${cuotaNum}/${totalC} · ${Utils.formatCurrency(monto, c.currency || 'PEN')} · Vence hoy</small>
+              </div>
+              <span class="notif-drop-go">Ver</span>
+            </div>
+          `;
+        });
+        if (summary.cobrosCount > 3) {
+          itemsHtml += `
+            <div class="notif-drop-item due-today" onclick="NotificationsController.closeDropdown(); App.switchTab('loans'); LoansModule.switchSubTab('agenda');">
+              <span class="notif-dot aqua"></span>
+              <div class="notif-drop-text">
+                <strong>+${summary.cobrosCount - 3} cobro(s) más hoy</strong>
+                <small>Total programado: S/ ${summary.totalCobrosMonto.toFixed(2)}</small>
+              </div>
+              <span class="notif-drop-go">Ver</span>
+            </div>
+          `;
+        }
+      }
+
+      // 3. Gastos registrados hoy
+      if (summary.pagosCount > 0) {
+        const titles = summary.pagosToday.map(p => esc(p.title)).slice(0, 2).join(', ');
+        const extra = summary.pagosCount > 2 ? ` (+${summary.pagosCount - 2})` : '';
+        itemsHtml += `
+          <div class="notif-drop-item expense-today" onclick="NotificationsController.closeDropdown(); App.switchTab('expenses');">
+            <span class="notif-dot amber"></span>
+            <div class="notif-drop-text">
+              <strong>${summary.pagosCount} gasto${summary.pagosCount > 1 ? 's' : ''} hoy · S/ ${summary.totalPagosMonto.toFixed(2)}</strong>
+              <small>${titles}${extra}</small>
+            </div>
+            <span class="notif-drop-go">Ver</span>
+          </div>
+        `;
+      }
+    }
+
+    el.innerHTML = `
+      <div class="notif-drop-head">
+        <strong>Notificaciones</strong>
+        <span class="notif-drop-date">${Utils.formatDate(summary.todayStr)}</span>
+      </div>
+      <div class="notif-drop-list">${itemsHtml}</div>
+    `;
   },
 
   updateUI() {
@@ -182,41 +374,20 @@ const NotificationsController = {
     const summary = this.getTodaySummary();
 
     if (statusContainer) {
-      if (this.isGranted()) {
-        statusContainer.innerHTML = `
-          <div class="notif-clean-card active">
-            <div class="notif-clean-info">
-              <div class="notif-clean-icon emerald">
-                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              </div>
-              <div>
-                <strong>Push Activo (Móvil y PC)</strong>
-                <span>Avisos automáticos habilitados</span>
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" id="btn-test-notification" onclick="NotificationsController.triggerTestNotification()" type="button">
-              <span>Probar</span>
+      const isNativeApk = !!(window.AndroidApp || window.AndroidBridge);
+      statusContainer.innerHTML = `
+        <div class="notif-actions-row" style="margin-top: 0;">
+          <button class="btn btn-secondary btn-sm" id="btn-test-notification" onclick="NotificationsController.triggerTestNotification()" type="button">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Probar notificación</span>
+          </button>
+          ${isNativeApk ? `
+            <button class="btn btn-secondary btn-sm" onclick="if(window.OTAManager){OTAManager.check(true).then(found=>{if(!found)Utils.showToast('Ya tienes la última versión','info');});}" type="button">
+              <span id="ota-version-badge">Buscar actualización</span>
             </button>
-          </div>
-        `;
-      } else {
-        statusContainer.innerHTML = `
-          <div class="notif-clean-card">
-            <div class="notif-clean-info">
-              <div class="notif-clean-icon aqua">
-                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              </div>
-              <div>
-                <strong>Alertas en Móvil y PC</strong>
-                <span>Recibe avisos de cobros y pagos del día</span>
-              </div>
-            </div>
-            <button class="btn btn-aqua-glow btn-sm" onclick="NotificationsController.requestPermission()" type="button">
-              <span>Activar</span>
-            </button>
-          </div>
-        `;
-      }
+          ` : ''}
+        </div>
+      `;
     }
 
     if (summaryContainer) {
@@ -435,19 +606,45 @@ const NotificationsController = {
     }
   },
 
-  async triggerTestNotification() {
-    if (!this.isGranted()) {
-      await this.requestPermission();
-      return;
+  showInAppPreviewBanner(title, body) {
+    let banner = document.getElementById('notif-preview-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'notif-preview-banner';
+      banner.className = 'notif-preview-banner';
+      banner.setAttribute('role', 'status');
+      document.body.appendChild(banner);
     }
+    banner.innerHTML = `
+      <span class="notif-dot aqua" style="margin-top:5px;"></span>
+      <div style="min-width:0; flex:1;">
+        <strong>${Utils.escapeHTML ? Utils.escapeHTML(title) : title}</strong>
+        <p>${Utils.escapeHTML ? Utils.escapeHTML(body) : body}</p>
+      </div>
+    `;
+    banner.classList.add('show');
+    clearTimeout(this._previewTimer);
+    this._previewTimer = setTimeout(() => banner.classList.remove('show'), 3800);
+  },
 
-    await this.sendPushNotification({
-      title: '🔔 Toca cobrar hoy: Lizy',
-      body: 'Recordatorio: Cuota #2 por S/ 80.00 vence hoy. Toca para registrar el cobro.',
-      tag: 'test-cobro-' + Date.now(),
-      url: './index.html?tab=loans'
-    });
-    Utils.showToast('Alerta de cobro de prueba enviada', 'success');
+  async triggerTestNotification() {
+    const title = 'Ari-Control · Prueba de notificación';
+    const body = 'Recordatorio de ejemplo: Lizy tiene una cuota de S/ 80.00 programada hoy.';
+
+    // Always show the frosted-glass visual preview banner
+    this.showInAppPreviewBanner(title, body);
+
+    if (this.isGranted()) {
+      await this.sendPushNotification({
+        title,
+        body,
+        tag: 'test-cobro-' + Date.now(),
+        url: './index.html?tab=loans'
+      });
+      Utils.showToast('Notificación real enviada', 'success');
+    } else {
+      Utils.showToast('Vista previa mostrada (activa Push para recibirla en el sistema)', 'info');
+    }
   }
 };
 

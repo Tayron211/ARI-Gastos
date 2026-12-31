@@ -1967,7 +1967,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-left: 3px solid #10b981;
+  border-left: 1px solid var(--border-color);
   color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
@@ -1975,11 +1975,11 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .toast.danger {
-  border-left-color: #f43f5e;
+  border-left-color: var(--border-color);
 }
 
 .toast.warning {
-  border-left-color: #f59e0b;
+  border-left-color: var(--border-color);
 }
 
 /* ==========================================================================

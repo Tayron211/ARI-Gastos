@@ -3,7 +3,7 @@
  * Progressive Web App Offline & Asset Caching Engine
  */
 
-const CACHE_NAME = 'ari-control-v2.9.2';
+const CACHE_NAME = 'ari-control-v3.8.9-mesa';
 
 const PRECACHE_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './css/main.css',
   './css/components.css',
+  './css/mesa-theme.css',
   './js/utils.js',
   './js/storage.js',
   './js/expenses.js',
@@ -21,8 +22,12 @@ const PRECACHE_ASSETS = [
   './js/converter.js',
   './js/reports.js',
   './js/app.js',
+  './js/splash.js',
   './js/pwa.js',
+  './js/ota.js',
   './js/notifications.js',
+  './icons/logo-a-mark.png',
+  './icons/logo-a-mark.svg',
   './icons/bcp-logo.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -78,10 +83,10 @@ self.addEventListener('fetch', (event) => {
   // Ignore browser extensions or devtools schemes
   if (!url.protocol.startsWith('http')) return;
 
-  // Strategy A0: Cloudflare D1 Sync API -> Pure Network Only (never cache stale responses)
-  if (url.pathname.includes('/api/sync')) {
+  // Strategy A0: Cloudflare D1 Sync API & OTA Manifest -> Pure Network Only (never cache stale responses)
+  if (url.pathname.includes('/api/sync') || url.pathname.includes('ota-manifest.json')) {
     event.respondWith(
-      fetch(request).catch(() => new Response(JSON.stringify({ success: false, offline: true }), {
+      fetch(request, { cache: 'no-store' }).catch(() => new Response(JSON.stringify({ success: false, offline: true }), {
         headers: { 'Content-Type': 'application/json' }
       }))
     );
@@ -124,6 +129,13 @@ self.addEventListener('fetch', (event) => {
         });
       })
   );
+});
+
+// 5. OTA Skip Waiting message handler
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // 4. Push & Mobile/Desktop Notification Handlers

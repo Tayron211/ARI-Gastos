@@ -102,10 +102,8 @@ const Utils = {
     container.appendChild(toast);
 
     setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(8px)';
-      toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-      setTimeout(() => toast.remove(), 200);
+      toast.classList.add('toast-leaving');
+      setTimeout(() => toast.remove(), 260);
     }, 3200);
   },
 
@@ -429,6 +427,109 @@ const Utils = {
     } catch (e) {
       return fallback;
     }
+  },
+
+  /**
+   * Custom App-Themed Input Prompt Modal (replaces native browser/Android prompt())
+   */
+  promptModal({
+    title = 'Ingresar dato',
+    subtitle = '',
+    label = 'Valor',
+    placeholder = '',
+    defaultValue = '',
+    inputType = 'text',
+    confirmText = 'Continuar',
+    cancelText = 'Cancelar',
+    prefix = ''
+  } = {}) {
+    return new Promise((resolve) => {
+      let backdrop = document.getElementById('modal-ari-prompt');
+      if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+
+      backdrop = document.createElement('div');
+      backdrop.id = 'modal-ari-prompt';
+      backdrop.className = 'modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="modal-dialog" style="max-width: 400px;">
+          <div class="modal-header">
+            <div>
+              <h3 style="margin:0; font-size:0.98rem;">${this.escapeHTML(title)}</h3>
+              ${subtitle ? `<p style="margin:2px 0 0; font-size:0.76rem; color:var(--text-secondary);">${this.escapeHTML(subtitle)}</p>` : ''}
+            </div>
+            <button type="button" class="modal-close-btn" id="ari-prompt-close" aria-label="Cerrar">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <form id="ari-prompt-form">
+            <div class="modal-body" style="padding: 16px 18px;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="ari-prompt-input">${this.escapeHTML(label)}</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  ${prefix ? `<span style="padding: 9px 11px; border-radius: var(--radius-sm); background: var(--bg-tertiary); border: 1px solid var(--border-color); font-size: 0.86rem; font-weight: 700; color: var(--text-aqua); white-space: nowrap;">${this.escapeHTML(prefix)}</span>` : ''}
+                  <input type="${this.escapeHTML(inputType)}" id="ari-prompt-input" class="form-input" placeholder="${this.escapeHTML(placeholder)}" value="${this.escapeHTML(defaultValue)}" autocomplete="off" style="flex:1; font-variant-numeric: tabular-nums;" required />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" id="ari-prompt-cancel">${this.escapeHTML(cancelText)}</button>
+              <button type="submit" class="btn btn-aqua-glow btn-sm" id="ari-prompt-confirm">${this.escapeHTML(confirmText)}</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      const input = backdrop.querySelector('#ari-prompt-input');
+      const form = backdrop.querySelector('#ari-prompt-form');
+      const btnClose = backdrop.querySelector('#ari-prompt-close');
+      const btnCancel = backdrop.querySelector('#ari-prompt-cancel');
+
+      let resolved = false;
+      const finish = (val) => {
+        if (resolved) return;
+        resolved = true;
+        backdrop.classList.remove('open');
+        setTimeout(() => {
+          if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+        }, 300);
+        resolve(val);
+      };
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = (input.value || '').trim();
+        if (!val) {
+          input.focus();
+          return;
+        }
+        finish(val);
+      });
+
+      btnClose.addEventListener('click', () => finish(null));
+      btnCancel.addEventListener('click', () => finish(null));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) finish(null);
+      });
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          document.removeEventListener('keydown', onKey);
+          finish(null);
+        }
+      };
+      document.addEventListener('keydown', onKey);
+
+      requestAnimationFrame(() => {
+        backdrop.classList.add('open');
+        setTimeout(() => {
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        }, 90);
+      });
+    });
   },
 
   /**

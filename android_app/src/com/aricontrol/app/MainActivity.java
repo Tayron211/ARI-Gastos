@@ -28,6 +28,9 @@ public class MainActivity extends Activity {
     private static final String CHANNEL_NAME = "Cobros y Deudores";
     private static final int REQ_POST_NOTIFICATIONS = 101;
     private WebView webView;
+    private int safeInsetTopDp = 0;
+    private int safeInsetBottomDp = 0;
+    private boolean currentIsLightBar = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,41 +45,73 @@ public class MainActivity extends Activity {
             colorHex = savedColor;
             isLight = prefs.getBoolean("is_light_bar", false);
         } else {
-            colorHex = "#0b0e14";
+            colorHex = "#101114";
             isLight = false;
         }
 
         int initColor = Color.parseColor(colorHex);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            Window window = getWindow();
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(initColor);
-            window.setNavigationBarColor(initColor);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            View decor = getWindow().getDecorView();
-            int flags = decor.getSystemUiVisibility();
-            if (isLight) {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            } else {
-                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                if (isLight) {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                } else {
-                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                }
-            }
-            decor.setSystemUiVisibility(flags);
-        }
+        currentIsLightBar = isLight;
 
         createNotificationChannel();
+        // Arm native background notification checker (runs every 30 min even when app is closed)
+        CobrosAlarmReceiver.scheduleNext(this, 15L * 60L * 1000L);
 
         webView = new WebView(this);
         webView.setBackgroundColor(initColor);
+        webView.setFitsSystemWindows(false);
         setContentView(webView);
+        try {
+            if (webView.getParent() instanceof View) {
+                ((View) webView.getParent()).setFitsSystemWindows(false);
+            }
+        } catch (Throwable ignored) {}
+        // Apply Edge-to-Edge safely AFTER setContentView
+        applyEdgeToEdge(isLight);
+
+        // True Edge-to-Edge: consume status/nav insets so WebView draws from y=0 behind status bar & cutout
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            webView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
+                    try {
+                        float density = getResources().getDisplayMetrics().density;
+                        if (density <= 0f) density = 1f;
+                        int topPx = insets.getSystemWindowInsetTop();
+                        int bottomPx = insets.getSystemWindowInsetBottom();
+                        int imeBottomPx = 0;
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            android.graphics.Insets sys = insets.getInsets(
+                                android.view.WindowInsets.Type.statusBars()
+                                | android.view.WindowInsets.Type.displayCutout()
+                            );
+                            android.graphics.Insets nav = insets.getInsets(
+                                android.view.WindowInsets.Type.navigationBars()
+                            );
+                            android.graphics.Insets ime = insets.getInsets(
+                                android.view.WindowInsets.Type.ime()
+                            );
+                            topPx = sys.top;
+                            bottomPx = nav.bottom;
+                            imeBottomPx = ime.bottom;
+                        }
+                        safeInsetTopDp = Math.round(topPx / density);
+                        safeInsetBottomDp = Math.round(bottomPx / density);
+                        // Zero top padding so splash & topbar draw 100% behind status bar; pad bottom only when keyboard opens
+                        v.setPadding(0, 0, 0, imeBottomPx);
+                        injectSafeAreaInsets();
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            return android.view.WindowInsets.CONSUMED;
+                        }
+                        return insets.consumeSystemWindowInsets();
+                    } catch (Throwable t) {
+                        return insets;
+                    }
+                }
+            });
+            try {
+                webView.requestApplyInsets();
+            } catch (Throwable ignored) {}
+        }
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -139,13 +174,14 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 view.evaluateJavascript("document.documentElement.classList.add('is-native-apk'); if (document.body) { document.body.classList.add('is-native-apk'); }", null);
+                injectSafeAreaInsets();
                 view.evaluateJavascript(
                     "(function() { return document.documentElement.getAttribute('data-theme') || localStorage.getItem('finanflow_theme') || 'light'; })();",
                     new android.webkit.ValueCallback<String>() {
                         @Override
                         public void onReceiveValue(String value) {
                             boolean isDark = (value != null && value.toLowerCase().contains("dark"));
-                            updateSystemBars(isDark ? "#0b0e14" : "#ffffff", !isDark);
+                            updateSystemBars(isDark ? "#101114" : "#f3f4f6", !isDark);
                         }
                     }
                 );
@@ -200,6 +236,94 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyEdgeToEdge(currentIsLightBar);
+        }
+    }
+
+    private void applyEdgeToEdge(final boolean isLight) {
+        currentIsLightBar = isLight;
+        try {
+            Window window = getWindow();
+            if (window == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+                window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                window.setStatusBarColor(Color.TRANSPARENT);
+                window.setNavigationBarColor(Color.TRANSPARENT);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                try {
+                    WindowManager.LayoutParams lp = window.getAttributes();
+                    lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                    window.setAttributes(lp);
+                } catch (Throwable ignored) {}
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    window.setStatusBarContrastEnforced(false);
+                    window.setNavigationBarContrastEnforced(false);
+                } catch (Throwable ignored) {}
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                try {
+                    window.setDecorFitsSystemWindows(false);
+                } catch (Throwable ignored) {}
+                try {
+                    android.view.WindowInsetsController controller = window.getInsetsController();
+                    if (controller != null) {
+                        int lightFlags = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                       | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        controller.setSystemBarsAppearance(isLight ? lightFlags : 0, lightFlags);
+                    }
+                } catch (Throwable ignored) {}
+            } else {
+                View decor = window.getDecorView();
+                if (decor != null) {
+                    int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && isLight) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isLight) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                    decor.setSystemUiVisibility(flags);
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void injectSafeAreaInsets() {
+        if (webView == null) return;
+        final int top = safeInsetTopDp;
+        final int bottom = safeInsetBottomDp;
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "document.documentElement.style.setProperty('--apk-safe-top','" + top + "px');" +
+                        "document.documentElement.style.setProperty('--apk-safe-bottom','" + bottom + "px');",
+                        null
+                    );
+                }
+            }
+        });
+    }
+
+    public int getSafeInsetTopDp() {
+        return safeInsetTopDp;
+    }
+
+    public int getSafeInsetBottomDp() {
+        return safeInsetBottomDp;
+    }
+
     public void updateSystemBars(final String colorHex, final boolean isLight) {
         runOnUiThread(new Runnable() {
             @Override
@@ -215,29 +339,8 @@ public class MainActivity extends Activity {
                     if (webView != null) {
                         webView.setBackgroundColor(color);
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        Window window = getWindow();
-                        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-                        window.setStatusBarColor(color);
-                        window.setNavigationBarColor(color);
-                    }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        View decor = getWindow().getDecorView();
-                        int flags = decor.getSystemUiVisibility();
-                        if (isLight) {
-                            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                        } else {
-                            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                        }
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            if (isLight) {
-                                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                            } else {
-                                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                            }
-                        }
-                        decor.setSystemUiVisibility(flags);
-                    }
+                    applyEdgeToEdge(isLight);
+                    injectSafeAreaInsets();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -272,6 +375,12 @@ public class MainActivity extends Activity {
     private java.io.File pendingInstallApkFile = null;
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        CobrosAlarmReceiver.scheduleNext(this, 30L * 60L * 1000L);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (pendingInstallApkFile != null && pendingInstallApkFile.exists()) {
@@ -280,6 +389,10 @@ public class MainActivity extends Activity {
                 pendingInstallApkFile = null;
                 promptInstallApk(fileToInstall);
             }
+        }
+        // Safe OTA check when returning to the app (never touches DOMStorage / localStorage)
+        if (webView != null) {
+            webView.evaluateJavascript("if (window.OTAManager && window.OTAManager.check) { window.OTAManager.check(false); }", null);
         }
     }
 
@@ -325,6 +438,16 @@ public class MainActivity extends Activity {
 
         public AndroidBridge(MainActivity activity) {
             this.activity = activity;
+        }
+
+        @JavascriptInterface
+        public int getSafeTopInset() {
+            return activity.getSafeInsetTopDp();
+        }
+
+        @JavascriptInterface
+        public int getSafeBottomInset() {
+            return activity.getSafeInsetBottomDp();
         }
 
         @JavascriptInterface
@@ -550,6 +673,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getPlatform() {
             return "ANDROID_NATIVE_APK";
+        }
+
+        @JavascriptInterface
+        public void clearHttpCacheOnly() {
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (activity.webView != null) {
+                        // false = clear HTTP/RAM cache only; NEVER deletes localStorage/DOMStorage/IndexedDB
+                        activity.webView.clearCache(false);
+                    }
+                }
+            });
         }
     }
 }

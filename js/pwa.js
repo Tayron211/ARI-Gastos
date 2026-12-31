@@ -174,23 +174,15 @@ const PWAController = {
       if (offlineIndicator) {
         offlineIndicator.style.display = isOffline ? 'inline-flex' : 'none';
       }
-      if (isOffline) {
-        if (typeof Utils !== 'undefined' && Utils.showToast) {
-          Utils.showToast('Modo Offline: Tus gastos y datos se guardarán localmente.', 'info');
-        }
-      } else {
-        if (typeof Utils !== 'undefined' && Utils.showToast) {
-          Utils.showToast('Conexión restablecida.', 'success');
-        }
-      }
+      // Keep connection indicator silent (no disruptive "Conexión restablecida" toast on app wake/resume)
     };
 
     window.addEventListener('online', updateStatus);
     window.addEventListener('offline', updateStatus);
 
     // Initial check
-    if (!navigator.onLine && offlineIndicator) {
-      offlineIndicator.style.display = 'inline-flex';
+    if (offlineIndicator) {
+      offlineIndicator.style.display = !navigator.onLine ? 'inline-flex' : 'none';
     }
   },
 

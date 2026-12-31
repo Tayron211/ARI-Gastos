@@ -1,0 +1,10 @@
+﻿{
+    "changelog":  [
+                      "Rediseño Mesa Operativa, APK v3.8.5 Edge-to-Edge, push en segundo plano, OTA y README ordenado"
+                  ],
+    "versionName":  "3.8.9-mesa",
+    "buildId":  "20261231-004413",
+    "notes":  "Rediseño Mesa Operativa, APK v3.8.5 Edge-to-Edge, push en segundo plano, OTA y README ordenado",
+    "autoApplyWhenIdle":  false,
+    "updatedAt":  "2026-12-31T00:44:13.6659212-05:00"
+}

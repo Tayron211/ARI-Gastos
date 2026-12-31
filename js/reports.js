@@ -46,8 +46,13 @@ const ReportsModule = {
     }
 
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const textColor = isLight ? '#0f172a' : '#e2e8f0';
-    const doughnutBorder = isLight ? '#ffffff' : '#101622';
+    const textColor = isLight ? '#111318' : '#e6e8ec';
+    const doughnutBorder = isLight ? '#ffffff' : '#17191e';
+    const totalSum = data.reduce((a, b) => a + b, 0) || 1;
+    const tipBg = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(20, 22, 28, 0.96)';
+    const tipBorder = isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(255, 255, 255, 0.14)';
+    const tipTitle = isLight ? '#111318' : '#f4f6fb';
+    const tipBody = isLight ? '#3f444f' : '#cbd2de';
 
     this.categoryChartInstance = new Chart(ctx, {
       type: 'doughnut',
@@ -57,33 +62,73 @@ const ReportsModule = {
           data: data,
           backgroundColor: backgroundColors,
           borderColor: doughnutBorder,
-          borderWidth: 2,
-          hoverOffset: 6
+          borderWidth: 1.5,
+          hoverOffset: 10,
+          hoverBorderColor: doughnutBorder,
+          hoverBorderWidth: 0
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: {
+          padding: 18
+        },
+        animation: {
+          animateRotate: true,
+          animateScale: true,
+          duration: 720,
+          easing: 'easeOutQuart'
+        },
+        transitions: {
+          active: {
+            animation: { duration: 240, easing: 'easeOutCubic' }
+          }
+        },
+        onHover: (evt, elems) => {
+          if (evt && evt.native && evt.native.target) {
+            evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
+          }
+        },
+        onClick: (evt, elems) => {
+          if (elems.length && typeof App !== 'undefined' && App.switchTab) {
+            App.switchTab('expenses');
+          }
+        },
         plugins: {
           legend: {
             position: 'right',
             labels: {
               color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
               padding: 12,
               usePointStyle: true,
               pointStyle: 'circle'
             }
           },
           tooltip: {
+            enabled: true,
+            backgroundColor: tipBg,
+            borderColor: tipBorder,
+            borderWidth: 1,
+            titleColor: tipTitle,
+            bodyColor: tipBody,
+            padding: 12,
+            cornerRadius: 10,
+            boxPadding: 6,
+            usePointStyle: true,
+            titleFont: { family: 'Space Grotesk', size: 12, weight: '700' },
+            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
             callbacks: {
               label: function(context) {
-                return ` ${context.label}: ${Utils.formatCurrency(context.raw, cur)}`;
+                const val = Number(context.raw) || 0;
+                const pct = ((val / totalSum) * 100).toFixed(1);
+                return ` ${Utils.formatCurrency(val, cur)}  (${pct}%)`;
               }
             }
           }
         },
-        cutout: '68%'
+        cutout: '66%'
       }
     });
   },
@@ -109,8 +154,14 @@ const ReportsModule = {
     }
 
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const textColor = isLight ? '#042f2e' : '#f0fdfa';
-    const gridColor = isLight ? 'rgba(13, 148, 136, 0.08)' : 'rgba(94, 234, 212, 0.06)';
+    const textColor = isLight ? '#111318' : '#e6e8ec';
+    const gridColor = isLight ? 'rgba(17, 19, 24, 0.07)' : 'rgba(255, 255, 255, 0.06)';
+    const tipBg = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(20, 22, 28, 0.96)';
+    const tipBorder = isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(255, 255, 255, 0.14)';
+    const tipTitle = isLight ? '#111318' : '#f4f6fb';
+    const tipBody = isLight ? '#3f444f' : '#cbd2de';
+    const barValues = [activeExp, activeLoanRem, activeInterestOnly];
+    const barTotal = barValues.reduce((a, b) => a + b, 0) || 1;
 
     this.obligationsChartInstance = new Chart(ctx, {
       type: 'bar',
@@ -123,51 +174,98 @@ const ReportsModule = {
         datasets: [
           {
             label: isPEN ? 'Monto en Soles (S/)' : 'Monto en Euros (€)',
-            data: [
-              activeExp,
-              activeLoanRem,
-              activeInterestOnly
-            ],
+            data: barValues,
             backgroundColor: [
-              'rgba(244, 63, 94, 0.82)',
-              'rgba(45, 212, 191, 0.85)',
-              'rgba(245, 158, 11, 0.85)'
+              'rgba(201, 109, 119, 0.80)',
+              'rgba(89, 164, 130, 0.80)',
+              'rgba(199, 154, 82, 0.82)'
+            ],
+            hoverBackgroundColor: [
+              'rgba(220, 120, 132, 0.96)',
+              'rgba(104, 186, 148, 0.96)',
+              'rgba(220, 174, 96, 0.96)'
             ],
             borderColor: [
-              '#f43f5e',
-              '#2dd4bf',
-              '#f59e0b'
+              '#dc8690',
+              '#6eb997',
+              '#d8ae68'
             ],
             borderWidth: 1.5,
-            borderRadius: 8
+            hoverBorderWidth: 2,
+            borderRadius: 9,
+            borderSkipped: false
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        animation: {
+          duration: 740,
+          easing: 'easeOutQuart'
+        },
+        transitions: {
+          active: {
+            animation: { duration: 220, easing: 'easeOutCubic' }
+          }
+        },
+        onHover: (evt, elems) => {
+          if (evt && evt.native && evt.native.target) {
+            evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
+          }
+        },
+        onClick: (evt, elems) => {
+          if (!elems.length || typeof App === 'undefined' || !App.switchTab) return;
+          const idx = elems[0].index;
+          if (idx === 0) App.switchTab('expenses');
+          else App.switchTab('loans');
+        },
         scales: {
           x: {
-            grid: { color: gridColor },
+            grid: { color: gridColor, drawBorder: false },
             ticks: {
               color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
               maxRotation: 0,
               minRotation: 0,
               autoSkip: false
             }
           },
           y: {
-            grid: { color: gridColor },
+            grid: { color: gridColor, drawBorder: false },
             ticks: {
               color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' }
+              font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' }
             }
           }
         },
         plugins: {
           legend: {
             display: false
+          },
+          tooltip: {
+            enabled: true,
+            backgroundColor: tipBg,
+            borderColor: tipBorder,
+            borderWidth: 1,
+            titleColor: tipTitle,
+            bodyColor: tipBody,
+            padding: 12,
+            cornerRadius: 10,
+            boxPadding: 6,
+            titleFont: { family: 'Space Grotesk', size: 12, weight: '700' },
+            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
+            callbacks: {
+              label: function(context) {
+                const val = Number(context.raw) || 0;
+                const pct = ((val / barTotal) * 100).toFixed(1);
+                return ` ${Utils.formatCurrency(val, cur)}  (${pct}%)`;
+              }
+            }
           }
         }
       }

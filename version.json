@@ -1,14 +1,15 @@
 {
-  "versionCode": 211,
-  "versionName": "2.9.2",
+  "versionCode": 385,
+  "versionName": "3.8.5",
   "minSupportedVersion": 100,
   "apkUrl": "https://ari-gastos.pages.dev/ARI-Control.apk",
-  "releaseDate": "2026-11-14",
+  "releaseDate": "2026-12-31",
   "forceUpdate": false,
-  "title": "Nueva Versión 2.9.2 Disponible",
+  "title": "Nueva Versión 3.8.5 Disponible",
   "changelog": [
-    "Actualización fluida con 1 toque optimizada para Xiaomi",
-    "Firmas criptográficas V1, V2 y V3 habilitadas",
-    "Exclusividad nativa perfeccionada"
+    "Corregida la codificación UTF-8 en las notificaciones push nativas de Android (tildes, símbolos y separadores limpios)",
+    "Notificaciones push nativas en segundo plano incluso con la app cerrada",
+    "Eliminado el aviso de 'Conexión restablecida' al volver a entrar a la app",
+    "Barra de estado Edge-to-Edge 100% integrada"
   ]
 }
