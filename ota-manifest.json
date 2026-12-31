@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Splash screen fluido sin lag inicial (sprites pre-renderizados y carga diferida de Chart.js)"
+                      "Splash screen sin tropiezos iniciales (arranque tras parseo + App.init en Acto 2 + defer)"
                   ],
-    "versionName":  "3.9.2-mesa",
-    "buildId":  "20261231-092154",
-    "notes":  "Splash screen fluido sin lag inicial (sprites pre-renderizados y carga diferida de Chart.js)",
+    "versionName":  "3.9.3-mesa",
+    "buildId":  "20261231-092601",
+    "notes":  "Splash screen sin tropiezos iniciales (arranque tras parseo + App.init en Acto 2 + defer)",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T09:21:54.2829033-05:00"
+    "updatedAt":  "2026-12-31T09:26:01.7412347-05:00"
 }

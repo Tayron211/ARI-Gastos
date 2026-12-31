@@ -32,22 +32,14 @@ const App = {
     // Animate sidebar & APK topbar brand wordmark
     this.initAnimatedBrandWordmark();
 
-    // Defer heavy DOM/Chart.js work during Splash Act 1 (0-1.8s) so the spiral runs at locked 60fps without stutter
-    const hasActiveSplash = !!document.getElementById('app-splash-screen');
-    const runDeferredUI = () => {
-      this.initCustomNumberSteppers();
-      this.initCustomSelects();
-      this.initCustomDatePickers();
-      ReportsModule.init();
-      this.initSlidingIndicators();
-      this.initMobileDockLiquidPill();
-      this.updateSlidingIndicators();
-    };
-    if (hasActiveSplash) {
-      setTimeout(runDeferredUI, 1850);
-    } else {
-      runDeferredUI();
-    }
+    // Initialize UI controls & charts cleanly
+    this.initCustomNumberSteppers();
+    this.initCustomSelects();
+    this.initCustomDatePickers();
+    ReportsModule.init();
+    this.initSlidingIndicators();
+    this.initMobileDockLiquidPill();
+    this.updateSlidingIndicators();
 
     // Multi-page route detection
     const pageAttr = document.body.dataset.page;
@@ -1881,5 +1873,19 @@ const App = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  App.init();
+  const splash = document.getElementById('app-splash-screen');
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (splash && !prefersReduced) {
+    let booted = false;
+    const bootApp = () => {
+      if (booted) return;
+      booted = true;
+      App.init();
+    };
+    // Wait until Splash Act 1 spiral completes and enters calm Hold (~1.85s) so 100% of CPU/GPU goes to the splash entrance
+    window.addEventListener('ari:splash-hold', bootApp, { once: true });
+    setTimeout(bootApp, 2400);
+  } else {
+    App.init();
+  }
 });

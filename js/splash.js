@@ -209,17 +209,22 @@
   const T_HOLD_START = 1.65;
   const T_EXIT_START = 3.95;
   const T_END = 5.15;
+  let holdDispatched = false;
 
   function drawFrame(now) {
     if (finished) return;
     if (!lastNow) {
       lastNow = now;
     } else {
-      // Clamp dt to 45ms so cold-start frame spikes never freeze or jump the spiral
-      elapsed += Math.min((now - lastNow) / 1000, 0.045);
+      // Clamp dt to 33ms so even a rare GC tick never causes a visible jump
+      elapsed += Math.min((now - lastNow) / 1000, 0.033);
       lastNow = now;
     }
     const t = elapsed;
+    if (!holdDispatched && t >= 1.85) {
+      holdDispatched = true;
+      window.dispatchEvent(new Event('ari:splash-hold'));
+    }
     const exitP = clamp((t - T_EXIT_START) / (T_END - T_EXIT_START), 0, 1);
     const fadeAll = 1 - easeInCubic(exitP);
 
@@ -238,16 +243,16 @@
     const oy2 = H * (0.74 + 0.08 * Math.sin(t * 0.8));
     ctx.drawImage(orb2Canvas, ox2 - orb2Size * 0.5, oy2 - orb2Size * 0.5, orb2Size, orb2Size);
 
-    // Floating currency depth markers
+    // Floating currency depth markers (single font set per frame — avoids Android Skia font thrashing)
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const symA = clamp(t * 0.6, 0, 1) * (pal.light ? 0.055 : 0.065) * fadeAll;
     ctx.fillStyle = pal.light ? `rgba(15,23,42,${symA})` : `rgba(255,255,255,${symA})`;
+    ctx.font = '700 24px sans-serif';
     for (let i = 0; i < floatSyms.length; i++) {
       const s = floatSyms[i];
       s.y -= s.sp;
       if (s.y < -40) s.y = H + 40;
-      ctx.font = `700 ${s.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
       ctx.fillText(s.txt, s.x, s.y);
     }
 
@@ -327,15 +332,17 @@
         ctx.stroke();
       }
 
+      const shardAlpha = clamp(t * 1.6, 0.08, 1) * shardVis * fadeAll;
+      ctx.globalAlpha = shardAlpha;
       for (let i = 0; i < shards.length; i++) {
         const s = shards[i];
         const e = isExiting
           ? (1 - easeInCubic(exitP))
           : easeOutExpo(clamp((t - s.delay) / 1.25, 0, 1));
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.rot * (1 - e));
-        ctx.globalAlpha = clamp(t * 1.6, 0.08, 1) * shardVis * fadeAll;
+        const ang = s.rot * (1 - e);
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
+        ctx.setTransform(DPR * cosA, DPR * sinA, -DPR * sinA, DPR * cosA, DPR * s.x, DPR * s.y);
         ctx.fillStyle = s.color;
         if (s.shape === 0) {
           const r = s.size * (0.85 + (1 - e) * 0.9);
@@ -355,8 +362,9 @@
           ctx.closePath();
           ctx.fill();
         }
-        ctx.restore();
       }
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.globalAlpha = fadeAll;
     }
 
     // 3. Twin elliptical shockwaves on lock
@@ -392,15 +400,36 @@
     rafId = requestAnimationFrame(drawFrame);
   }
 
+  function startAfterParse() {
+    prepareScene(maskImg);
+    // Paint static background immediately, then start spiral after 2 warm-up frames so WebView compositor is settled
+    ctx.fillStyle = cachedBgGrad;
+    ctx.fillRect(0, 0, W, H);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        elapsed = 0;
+        lastNow = 0;
+        rafId = requestAnimationFrame(drawFrame);
+      });
+    });
+  }
+
   const maskImg = new Image();
   maskImg.onload = () => {
-    prepareScene(maskImg);
-    elapsed = 0;
-    lastNow = 0;
-    rafId = requestAnimationFrame(drawFrame);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startAfterParse, { once: true });
+    } else {
+      startAfterParse();
+    }
   };
   maskImg.onerror = cleanup;
   maskImg.src = './icons/logo-a-mark.svg?v=3.2.5';
 
-  setTimeout(cleanup, 6200);
+  setTimeout(() => {
+    if (!holdDispatched) {
+      holdDispatched = true;
+      window.dispatchEvent(new Event('ari:splash-hold'));
+    }
+  }, 2400);
+  setTimeout(cleanup, 6600);
 })();
