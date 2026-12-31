@@ -90,25 +90,55 @@
     return;
   }
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
   let W = 0, H = 0, DPR = 1;
   let shards = [];
   let ambientDust = [];
   let floatSyms = [];
-  let startTime = 0;
+  let elapsed = 0;
+  let lastNow = 0;
   let logoSize = 240;
+  let cachedBgGrad = null;
+  let orb1Canvas = null;
+  let orb2Canvas = null;
+  let orb1Size = 400;
+  let orb2Size = 380;
+
+  function makeOrbSprite(colorStr) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const octx = c.getContext('2d');
+    const g = octx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, colorStr);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, 128, 128);
+    return c;
+  }
 
   function easeOutExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
   function easeInCubic(t) { return t * t * t; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
   function prepareScene(maskImg) {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
+    // Cap canvas DPR on mobile (SVG A & title are native vector DOM elements at full 3x-4x sharpness)
+    DPR = Math.min(window.devicePixelRatio || 1, W <= 860 ? 1.25 : 1.5);
     canvas.width = Math.floor(W * DPR);
     canvas.height = Math.floor(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Pre-cache static background gradient & soft aurora orb sprites once (zero per-frame gradient allocations)
+    cachedBgGrad = ctx.createLinearGradient(0, 0, W, H);
+    cachedBgGrad.addColorStop(0, pal.bg1);
+    cachedBgGrad.addColorStop(0.52, pal.bg2);
+    cachedBgGrad.addColorStop(1, pal.bg3);
+    orb1Canvas = makeOrbSprite(pal.orb1);
+    orb2Canvas = makeOrbSprite(pal.orb2);
+    orb1Size = Math.max(W, H) * 1.1;
+    orb2Size = Math.max(W, H) * 1.04;
 
     logoSize = Math.max(170, Math.min(290, Math.floor(Math.min(W, H) * 0.42)));
     const cx = W / 2;
@@ -182,37 +212,31 @@
 
   function drawFrame(now) {
     if (finished) return;
-    const t = (now - startTime) / 1000;
+    if (!lastNow) {
+      lastNow = now;
+    } else {
+      // Clamp dt to 45ms so cold-start frame spikes never freeze or jump the spiral
+      elapsed += Math.min((now - lastNow) / 1000, 0.045);
+      lastNow = now;
+    }
+    const t = elapsed;
     const exitP = clamp((t - T_EXIT_START) / (T_END - T_EXIT_START), 0, 1);
     const fadeAll = 1 - easeInCubic(exitP);
 
     ctx.clearRect(0, 0, W, H);
     ctx.globalAlpha = fadeAll;
 
-    // 1. Living gradient background (Perla / Zafiro)
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, pal.bg1);
-    bgGrad.addColorStop(0.52, pal.bg2);
-    bgGrad.addColorStop(1, pal.bg3);
-    ctx.fillStyle = bgGrad;
+    // 1. Living gradient background (cached) + pre-baked aurora orb sprites
+    ctx.fillStyle = cachedBgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Moving luminous aurora orbs
     const ox1 = W * (0.25 + 0.12 * Math.sin(t * 0.7));
     const oy1 = H * (0.28 + 0.10 * Math.cos(t * 0.6));
-    const g1 = ctx.createRadialGradient(ox1, oy1, 0, ox1, oy1, Math.max(W, H) * 0.55);
-    g1.addColorStop(0, pal.orb1);
-    g1.addColorStop(1, 'transparent');
-    ctx.fillStyle = g1;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(orb1Canvas, ox1 - orb1Size * 0.5, oy1 - orb1Size * 0.5, orb1Size, orb1Size);
 
     const ox2 = W * (0.76 - 0.10 * Math.sin(t * 0.55));
     const oy2 = H * (0.74 + 0.08 * Math.sin(t * 0.8));
-    const g2 = ctx.createRadialGradient(ox2, oy2, 0, ox2, oy2, Math.max(W, H) * 0.52);
-    g2.addColorStop(0, pal.orb2);
-    g2.addColorStop(1, 'transparent');
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(orb2Canvas, ox2 - orb2Size * 0.5, oy2 - orb2Size * 0.5, orb2Size, orb2Size);
 
     // Floating currency depth markers
     ctx.textAlign = 'center';
@@ -292,7 +316,9 @@
           const a = shards[i];
           for (let j = i + 3; j < Math.min(i + 24, shards.length); j += 6) {
             const b = shards[j];
-            if (Math.hypot(a.x - b.x, a.y - b.y) < 82) {
+            const ddx = a.x - b.x;
+            const ddy = a.y - b.y;
+            if (ddx * ddx + ddy * ddy < 6724) {
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
             }
@@ -369,7 +395,8 @@
   const maskImg = new Image();
   maskImg.onload = () => {
     prepareScene(maskImg);
-    startTime = performance.now();
+    elapsed = 0;
+    lastNow = 0;
     rafId = requestAnimationFrame(drawFrame);
   };
   maskImg.onerror = cleanup;

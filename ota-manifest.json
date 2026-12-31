@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Cálculo exacto de Solo Interés (sin dividir entre cuotas) y botones Deshacer/Editar coloreados en Cartera"
+                      "Splash screen fluido sin lag inicial (sprites pre-renderizados y carga diferida de Chart.js)"
                   ],
-    "versionName":  "3.9.1-mesa",
-    "buildId":  "20261231-005239",
-    "notes":  "Cálculo exacto de Solo Interés (sin dividir entre cuotas) y botones Deshacer/Editar coloreados en Cartera",
+    "versionName":  "3.9.2-mesa",
+    "buildId":  "20261231-092154",
+    "notes":  "Splash screen fluido sin lag inicial (sprites pre-renderizados y carga diferida de Chart.js)",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T00:52:39.9106854-05:00"
+    "updatedAt":  "2026-12-31T09:21:54.2829033-05:00"
 }

@@ -14,9 +14,6 @@ const App = {
     }
 
     Storage.init();
-    this.initCustomNumberSteppers();
-    this.initCustomSelects();
-    this.initCustomDatePickers();
     this.bindNavigation();
     this.bindCurrencySwitchers();
     this.bindModalListeners();
@@ -24,21 +21,33 @@ const App = {
     this.bindThemeToggle();
     this.initApkLogoQuickMenu();
 
-    // Initialize sub-modules
+    // Initialize core data modules immediately
     ExpensesModule.init();
     LoansModule.init();
     ConverterModule.init();
-    ReportsModule.init();
 
     // Apply active currency across all UI
     this.applyActiveCurrencyUI();
 
-    // Initialize sliding pill transitions on nav, currency & subtabs
-    this.initSlidingIndicators();
-    this.initMobileDockLiquidPill();
-
-    // Animate sidebar brand wordmark with subtle continuous currency/percent ticker
+    // Animate sidebar & APK topbar brand wordmark
     this.initAnimatedBrandWordmark();
+
+    // Defer heavy DOM/Chart.js work during Splash Act 1 (0-1.8s) so the spiral runs at locked 60fps without stutter
+    const hasActiveSplash = !!document.getElementById('app-splash-screen');
+    const runDeferredUI = () => {
+      this.initCustomNumberSteppers();
+      this.initCustomSelects();
+      this.initCustomDatePickers();
+      ReportsModule.init();
+      this.initSlidingIndicators();
+      this.initMobileDockLiquidPill();
+      this.updateSlidingIndicators();
+    };
+    if (hasActiveSplash) {
+      setTimeout(runDeferredUI, 1850);
+    } else {
+      runDeferredUI();
+    }
 
     // Multi-page route detection
     const pageAttr = document.body.dataset.page;
