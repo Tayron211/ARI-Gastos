@@ -3,7 +3,7 @@
  * Progressive Web App Offline & Asset Caching Engine
  */
 
-const CACHE_NAME = 'ari-control-v3.9.5-mesa';
+const CACHE_NAME = 'ari-control-v3.9.6-mesa';
 
 const PRECACHE_ASSETS = [
   './',
@@ -109,25 +109,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy B: App Shell & Local Assets -> Network-First (immediate updates on code edits), Cache fallback when offline
+  // Strategy B: App Shell & Local Assets -> Stale-While-Revalidate (instant 0ms startup from cache + silent background update; OTA manifest stays pure Network-Only)
   event.respondWith(
-    fetch(request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return networkResponse;
-      })
-      .catch(() => {
-        return caches.match(request).then((cachedResponse) => {
+    caches.match(request).then((cachedResponse) => {
+      const networkFetch = fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => {
           if (cachedResponse) return cachedResponse;
           if (request.mode === 'navigate') {
             return caches.match('./index.html');
           }
           return null;
         });
-      })
+
+      return cachedResponse || networkFetch;
+    })
   );
 });
 

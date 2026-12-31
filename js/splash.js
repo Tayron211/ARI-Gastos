@@ -49,10 +49,20 @@
   canvas.id = 'splash-canvas';
   splash.insertBefore(canvas, splash.firstChild);
 
-  // Crisp pure SVG vector A layered directly in DOM (infinite sharpness)
+  // Inline exact vector A SVG data URI (0ms local decode — zero network delay before splash starts)
+  const INLINE_A_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 140 288 232" width="288" height="232" fill="none">' +
+    '<defs><linearGradient id="ariExactGrad" x1="116" y1="368" x2="395" y2="145" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0%" stop-color="#06b6d4"/><stop offset="52%" stop-color="#0d9488"/><stop offset="100%" stop-color="#10b981"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M116 368 L222 144 L273 144 L299 200 L269 240 L248 195 L209 282 L259 282 L338 180 L321 165 L395 145 L387 222 L368 204 L276 319 L192 319 L170 368 Z" fill="url(#ariExactGrad)"/>' +
+    '<path d="M335 277 L378 368 L324 368 L304 319 Z" fill="url(#ariExactGrad)"/></svg>'
+  );
+
+  // Crisp pure SVG vector A layered directly in DOM (infinite sharpness, instant 0ms render)
   const vectorMark = document.createElement('img');
   vectorMark.id = 'splash-vector-mark';
-  vectorMark.src = './icons/logo-a-mark.svg?v=3.2.5';
+  vectorMark.src = INLINE_A_SVG;
   vectorMark.alt = 'Ari-Control';
   vectorMark.className = 'splash-vector-mark';
   splash.appendChild(vectorMark);
@@ -406,30 +416,15 @@
     rafId = requestAnimationFrame(drawFrame);
   }
 
-  function startAfterParse() {
-    prepareScene(maskImg);
-    // Paint static background immediately, then start spiral after 2 warm-up frames so WebView compositor is settled
-    ctx.fillStyle = cachedBgGrad;
-    ctx.fillRect(0, 0, W, H);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        elapsed = 0;
-        lastNow = 0;
-        rafId = requestAnimationFrame(drawFrame);
-      });
-    });
-  }
-
   const maskImg = new Image();
   maskImg.onload = () => {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', startAfterParse, { once: true });
-    } else {
-      startAfterParse();
-    }
+    prepareScene(maskImg);
+    elapsed = 0;
+    lastNow = 0;
+    rafId = requestAnimationFrame(drawFrame);
   };
   maskImg.onerror = cleanup;
-  maskImg.src = './icons/logo-a-mark.svg?v=3.2.5';
+  maskImg.src = INLINE_A_SVG;
 
   setTimeout(() => {
     if (!holdDispatched) {
@@ -437,5 +432,5 @@
       window.dispatchEvent(new Event('ari:splash-hold'));
     }
   }, 2400);
-  setTimeout(cleanup, 6600);
+  setTimeout(cleanup, 6400);
 })();

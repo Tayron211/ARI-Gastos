@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Eliminada la pantalla negra previa al abrir el APK (fondo degradado Zafiro/Perla desde frame 0)"
+                      "Arranque instantáneo desde caché local (Stale-While-Revalidate) y SVG inline en splash.js"
                   ],
-    "versionName":  "3.9.5-mesa",
-    "buildId":  "20261231-093218",
-    "notes":  "Eliminada la pantalla negra previa al abrir el APK (fondo degradado Zafiro/Perla desde frame 0)",
+    "versionName":  "3.9.6-mesa",
+    "buildId":  "20261231-101230",
+    "notes":  "Arranque instantáneo desde caché local (Stale-While-Revalidate) y SVG inline en splash.js",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T09:32:18.0751568-05:00"
+    "updatedAt":  "2026-12-31T10:12:30.2807285-05:00"
 }
