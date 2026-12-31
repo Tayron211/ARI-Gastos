@@ -3,7 +3,7 @@
  * Progressive Web App Offline & Asset Caching Engine
  */
 
-const CACHE_NAME = 'ari-control-v3.9.9-mesa';
+const CACHE_NAME = 'ari-control-v4.0.0-mesa';
 
 const PRECACHE_ASSETS = [
   './',

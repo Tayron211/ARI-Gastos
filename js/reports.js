@@ -19,257 +19,210 @@ const ReportsModule = {
   },
 
   renderCategoryChart() {
-    const canvas = document.getElementById('chart-category-expenses');
-    if (!canvas) return;
+    const el = document.getElementById('chart-category-expenses');
+    if (!el) return;
+    const host = el.parentElement;
+    if (!host) return;
 
-    const ctx = canvas.getContext('2d');
+    if (this.categoryChartInstance) {
+      try { this.categoryChartInstance.destroy(); } catch (_) {}
+      this.categoryChartInstance = null;
+    }
+
+    host.style.height = 'auto';
+    host.style.minHeight = '0';
+
     const cur = App.currentCurrency || 'PEN';
     const expenses = Storage.getExpenses().filter(e => e.currency === cur);
 
-    // Group by category for active currency only
     const categoryTotals = {};
     expenses.forEach(item => {
       const cat = item.category || 'Otros';
-      categoryTotals[cat] = (categoryTotals[cat] || 0) + Number(item.amount);
+      categoryTotals[cat] = (categoryTotals[cat] || 0) + (Number(item.amount) || 0);
     });
 
-    const labels = Object.keys(categoryTotals);
-    const data = Object.values(categoryTotals);
-    const backgroundColors = labels.map(l => Utils.getCategoryInfo(l).color);
+    const items = Object.entries(categoryTotals)
+      .map(([name, val]) => ({ name, val, color: Utils.getCategoryInfo(name).color }))
+      .sort((a, b) => b.val - a.val);
 
-    if (this.categoryChartInstance) {
-      this.categoryChartInstance.destroy();
-    }
+    const totalSum = items.reduce((s, x) => s + x.val, 0);
 
-    if (labels.length === 0) {
+    if (items.length === 0 || totalSum <= 0) {
+      host.innerHTML = `
+        <div id="chart-category-expenses" class="dash-opt1-empty">
+          <span>Sin gastos registrados en ${cur === 'PEN' ? 'Soles (S/)' : 'Euros (€)'}</span>
+        </div>
+      `;
       return;
     }
 
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const textColor = isLight ? '#111318' : '#e6e8ec';
-    const doughnutBorder = isLight ? '#ffffff' : '#17191e';
-    const totalSum = data.reduce((a, b) => a + b, 0) || 1;
-    const tipBg = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(20, 22, 28, 0.96)';
-    const tipBorder = isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(255, 255, 255, 0.14)';
-    const tipTitle = isLight ? '#111318' : '#f4f6fb';
-    const tipBody = isLight ? '#3f444f' : '#cbd2de';
+    const r = 68;
+    const C = 2 * Math.PI * r;
+    let offset = 0;
 
-    this.categoryChartInstance = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: labels,
-        datasets: [{
-          data: data,
-          backgroundColor: backgroundColors,
-          borderColor: doughnutBorder,
-          borderWidth: 1.5,
-          hoverOffset: 10,
-          hoverBorderColor: doughnutBorder,
-          hoverBorderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: {
-          padding: 18
-        },
-        animation: {
-          animateRotate: true,
-          animateScale: true,
-          duration: 720,
-          easing: 'easeOutQuart'
-        },
-        transitions: {
-          active: {
-            animation: { duration: 240, easing: 'easeOutCubic' }
-          }
-        },
-        onHover: (evt, elems) => {
-          if (evt && evt.native && evt.native.target) {
-            evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
-          }
-        },
-        onClick: (evt, elems) => {
-          if (elems.length && typeof App !== 'undefined' && App.switchTab) {
-            App.switchTab('expenses');
-          }
-        },
-        plugins: {
-          legend: {
-            position: 'right',
-            labels: {
-              color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
-              padding: 12,
-              usePointStyle: true,
-              pointStyle: 'circle'
-            }
-          },
-          tooltip: {
-            enabled: true,
-            backgroundColor: tipBg,
-            borderColor: tipBorder,
-            borderWidth: 1,
-            titleColor: tipTitle,
-            bodyColor: tipBody,
-            padding: 12,
-            cornerRadius: 10,
-            boxPadding: 6,
-            usePointStyle: true,
-            titleFont: { family: 'Space Grotesk', size: 12, weight: '700' },
-            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
-            callbacks: {
-              label: function(context) {
-                const val = Number(context.raw) || 0;
-                const pct = ((val / totalSum) * 100).toFixed(1);
-                return ` ${Utils.formatCurrency(val, cur)}  (${pct}%)`;
-              }
-            }
-          }
-        },
-        cutout: '66%'
-      }
+    const segsHtml = items.map((d, idx) => {
+      const pct = (d.val / totalSum) * 100;
+      const dash = (pct / 100) * C;
+      const seg = `<circle class="d1-donut-seg" data-idx="${idx}" cx="90" cy="90" r="${r}" stroke="${d.color}" stroke-dasharray="${Math.max(2, dash - 2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"></circle>`;
+      offset += dash;
+      return seg;
+    }).join('');
+
+    const legendHtml = items.map((d, idx) => {
+      const pct = ((d.val / totalSum) * 100).toFixed(1);
+      return `
+        <div class="d1-legend-row" data-idx="${idx}">
+          <span class="d1-dot" style="background:${d.color};"></span>
+          <span class="d1-leg-name">${Utils.escapeHTML(d.name)}</span>
+          <span class="d1-leg-val">${Utils.formatCurrency(d.val, cur)}</span>
+          <span class="d1-leg-pct">${pct}%</span>
+        </div>
+      `;
+    }).join('');
+
+    host.innerHTML = `
+      <div id="chart-category-expenses" class="d1-donut-layout">
+        <div class="d1-donut-wrap">
+          <svg class="d1-donut-svg" viewBox="0 0 180 180" aria-label="Distribución de Gastos">${segsHtml}</svg>
+          <div class="d1-donut-center">
+            <small id="d1-center-lbl">Total Gastos</small>
+            <strong id="d1-center-val">${Utils.formatCurrency(totalSum, cur)}</strong>
+            <span id="d1-center-pct">${items.length} cat. · 100%</span>
+          </div>
+        </div>
+        <div class="d1-legend-list">${legendHtml}</div>
+      </div>
+    `;
+
+    const cLbl = host.querySelector('#d1-center-lbl');
+    const cVal = host.querySelector('#d1-center-val');
+    const cPct = host.querySelector('#d1-center-pct');
+    const segEls = host.querySelectorAll('.d1-donut-seg');
+    const rowEls = host.querySelectorAll('.d1-legend-row');
+
+    const resetCenter = () => {
+      segEls.forEach(s => s.classList.remove('active'));
+      rowEls.forEach(rw => rw.classList.remove('active'));
+      if (cLbl) cLbl.textContent = 'Total Gastos';
+      if (cVal) cVal.textContent = Utils.formatCurrency(totalSum, cur);
+      if (cPct) cPct.textContent = `${items.length} cat. · 100%`;
+    };
+
+    const highlightIdx = (idx) => {
+      const d = items[idx];
+      if (!d) return;
+      segEls.forEach((s, i) => s.classList.toggle('active', i === idx));
+      rowEls.forEach((rw, i) => rw.classList.toggle('active', i === idx));
+      if (cLbl) cLbl.textContent = d.name;
+      if (cVal) cVal.textContent = Utils.formatCurrency(d.val, cur);
+      if (cPct) cPct.textContent = `${((d.val / totalSum) * 100).toFixed(1)}%`;
+    };
+
+    segEls.forEach((seg) => {
+      const idx = Number(seg.dataset.idx);
+      seg.addEventListener('mouseenter', () => highlightIdx(idx));
+      seg.addEventListener('mouseleave', resetCenter);
+      seg.addEventListener('click', () => {
+        highlightIdx(idx);
+        if (typeof App !== 'undefined' && App.switchTab) App.switchTab('expenses');
+      });
+    });
+
+    rowEls.forEach((row) => {
+      const idx = Number(row.dataset.idx);
+      row.addEventListener('mouseenter', () => highlightIdx(idx));
+      row.addEventListener('mouseleave', resetCenter);
+      row.addEventListener('click', () => {
+        if (typeof App !== 'undefined' && App.switchTab) App.switchTab('expenses');
+      });
     });
   },
 
   renderObligationsChart() {
-    const canvas = document.getElementById('chart-obligations-comparison');
-    if (!canvas) return;
+    const el = document.getElementById('chart-obligations-comparison');
+    if (!el) return;
+    const host = el.parentElement;
+    if (!host) return;
 
-    const ctx = canvas.getContext('2d');
+    if (this.obligationsChartInstance) {
+      try { this.obligationsChartInstance.destroy(); } catch (_) {}
+      this.obligationsChartInstance = null;
+    }
+
+    host.style.height = 'auto';
+    host.style.minHeight = '0';
+
     const cur = App.currentCurrency || 'PEN';
-    const isPEN = cur === 'PEN';
-
     const expTotals = ExpensesModule.calculateTotals();
     const loanTotals = LoansModule.calculateTotals();
 
-    const activeExp = expTotals[cur] || 0;
-    const activeLoanRem = loanTotals[cur].remaining || 0;
-    const activeLoanPaid = loanTotals[cur].paid || 0;
-    const activeInterestOnly = loanTotals[cur].interestOnlyPaid || 0;
+    const activeExp = Number(expTotals[cur]) || 0;
+    const activeLoanRem = Number(loanTotals[cur]?.remaining) || 0;
+    const activeInterestOnly = Number(loanTotals[cur]?.interestOnlyPaid) || 0;
+    const flowTotal = activeExp + activeLoanRem + activeInterestOnly;
 
-    if (this.obligationsChartInstance) {
-      this.obligationsChartInstance.destroy();
-    }
+    const pctOf = (v) => (flowTotal > 0 ? ((v / flowTotal) * 100) : 0);
+    const barW = (v) => {
+      if (v <= 0) return 0;
+      return Math.max(5.5, Math.min(100, pctOf(v)));
+    };
 
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const textColor = isLight ? '#111318' : '#e6e8ec';
-    const gridColor = isLight ? 'rgba(17, 19, 24, 0.07)' : 'rgba(255, 255, 255, 0.06)';
-    const tipBg = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(20, 22, 28, 0.96)';
-    const tipBorder = isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(255, 255, 255, 0.14)';
-    const tipTitle = isLight ? '#111318' : '#f4f6fb';
-    const tipBody = isLight ? '#3f444f' : '#cbd2de';
-    const barValues = [activeExp, activeLoanRem, activeInterestOnly];
-    const barTotal = barValues.reduce((a, b) => a + b, 0) || 1;
-
-    this.obligationsChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: [
-          'Gastos Totales',
-          ['Capital en Calle', '(Por Cobrar)'],
-          'Solo Intereses'
-        ],
-        datasets: [
-          {
-            label: isPEN ? 'Monto en Soles (S/)' : 'Monto en Euros (€)',
-            data: barValues,
-            backgroundColor: [
-              'rgba(201, 109, 119, 0.80)',
-              'rgba(89, 164, 130, 0.80)',
-              'rgba(199, 154, 82, 0.82)'
-            ],
-            hoverBackgroundColor: [
-              'rgba(220, 120, 132, 0.96)',
-              'rgba(104, 186, 148, 0.96)',
-              'rgba(220, 174, 96, 0.96)'
-            ],
-            borderColor: [
-              '#dc8690',
-              '#6eb997',
-              '#d8ae68'
-            ],
-            borderWidth: 1.5,
-            hoverBorderWidth: 2,
-            borderRadius: 9,
-            borderSkipped: false
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: {
-          mode: 'index',
-          intersect: false
-        },
-        animation: {
-          duration: 740,
-          easing: 'easeOutQuart'
-        },
-        transitions: {
-          active: {
-            animation: { duration: 220, easing: 'easeOutCubic' }
-          }
-        },
-        onHover: (evt, elems) => {
-          if (evt && evt.native && evt.native.target) {
-            evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
-          }
-        },
-        onClick: (evt, elems) => {
-          if (!elems.length || typeof App === 'undefined' || !App.switchTab) return;
-          const idx = elems[0].index;
-          if (idx === 0) App.switchTab('expenses');
-          else App.switchTab('loans');
-        },
-        scales: {
-          x: {
-            grid: { color: gridColor, drawBorder: false },
-            ticks: {
-              color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-              maxRotation: 0,
-              minRotation: 0,
-              autoSkip: false
-            }
-          },
-          y: {
-            grid: { color: gridColor, drawBorder: false },
-            ticks: {
-              color: textColor,
-              font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' }
-            }
-          }
-        },
-        plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            enabled: true,
-            backgroundColor: tipBg,
-            borderColor: tipBorder,
-            borderWidth: 1,
-            titleColor: tipTitle,
-            bodyColor: tipBody,
-            padding: 12,
-            cornerRadius: 10,
-            boxPadding: 6,
-            titleFont: { family: 'Space Grotesk', size: 12, weight: '700' },
-            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
-            callbacks: {
-              label: function(context) {
-                const val = Number(context.raw) || 0;
-                const pct = ((val / barTotal) * 100).toFixed(1);
-                return ` ${Utils.formatCurrency(val, cur)}  (${pct}%)`;
-              }
-            }
-          }
-        }
-      }
+    // Top expense category & active loans count for bottom insight strip
+    const expenses = Storage.getExpenses().filter(e => e.currency === cur);
+    const catMap = {};
+    expenses.forEach(e => {
+      const c = e.category || 'Otros';
+      catMap[c] = (catMap[c] || 0) + (Number(e.amount) || 0);
     });
+    const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
+    const topCatText = topCat && activeExp > 0
+      ? `${Utils.escapeHTML(topCat[0])} (${Math.round((topCat[1] / activeExp) * 100)}%)`
+      : 'Sin gastos';
+
+    const activeLoansCount = (typeof LoansModule !== 'undefined' && LoansModule.getLoansWithMetrics)
+      ? LoansModule.getLoansWithMetrics().filter(l => l.currency === cur && l.status !== 'paid').length
+      : 0;
+
+    host.innerHTML = `
+      <div id="chart-obligations-comparison" class="d1-balance-wrap">
+        <div class="d1-hbar-list">
+          <div class="d1-hbar-item" onclick="App.switchTab('expenses')">
+            <div class="d1-hbar-top">
+              <span class="d1-hbar-lbl">Gastos Totales</span>
+              <strong class="d1-hbar-val is-rose">${Utils.formatCurrency(activeExp, cur)} <small>(${pctOf(activeExp).toFixed(1)}%)</small></strong>
+            </div>
+            <div class="d1-hbar-track">
+              <div class="d1-hbar-fill is-rose" style="width: ${barW(activeExp).toFixed(1)}%;"></div>
+            </div>
+          </div>
+
+          <div class="d1-hbar-item" onclick="App.switchTab('loans'); LoansModule.switchSubTab('portfolio');">
+            <div class="d1-hbar-top">
+              <span class="d1-hbar-lbl">Capital en Calle (Por Cobrar)</span>
+              <strong class="d1-hbar-val is-emerald">${Utils.formatCurrency(activeLoanRem, cur)} <small>(${pctOf(activeLoanRem).toFixed(1)}%)</small></strong>
+            </div>
+            <div class="d1-hbar-track">
+              <div class="d1-hbar-fill is-emerald" style="width: ${barW(activeLoanRem).toFixed(1)}%;"></div>
+            </div>
+          </div>
+
+          <div class="d1-hbar-item" onclick="App.switchTab('loans'); LoansModule.switchSubTab('interest-only');">
+            <div class="d1-hbar-top">
+              <span class="d1-hbar-lbl">Solo Intereses Cobrados</span>
+              <strong class="d1-hbar-val is-amber">${Utils.formatCurrency(activeInterestOnly, cur)} <small>(${pctOf(activeInterestOnly).toFixed(1)}%)</small></strong>
+            </div>
+            <div class="d1-hbar-track">
+              <div class="d1-hbar-fill is-amber" style="width: ${barW(activeInterestOnly).toFixed(1)}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d1-insight-strip">
+          <span>Mayor gasto: <strong>${topCatText}</strong></span>
+          <span class="d1-insight-right">Cartera activa: <strong>${activeLoansCount}</strong></span>
+        </div>
+      </div>
+    `;
   },
 
   renderSummaryTable() {

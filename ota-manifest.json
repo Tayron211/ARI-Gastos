@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Salida del splash screen fluida sin caída de frames al desintegrarse la A"
+                      "Dashboard Opción 1: Dona con centro vivo + barras horizontales con montos exactos y resumen"
                   ],
-    "versionName":  "3.9.9-mesa",
-    "buildId":  "20261231-102112",
-    "notes":  "Salida del splash screen fluida sin caída de frames al desintegrarse la A",
+    "versionName":  "4.0.0-mesa",
+    "buildId":  "20261231-110136",
+    "notes":  "Dashboard Opción 1: Dona con centro vivo + barras horizontales con montos exactos y resumen",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T10:21:12.1693373-05:00"
+    "updatedAt":  "2026-12-31T11:01:36.5583441-05:00"
 }
