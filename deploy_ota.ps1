@@ -1,4 +1,4 @@
-﻿# ARI-CONTROL — Publicador rápido OTA (Web + Respaldo Offline APK + Novedades)
+# ARI-CONTROL — Publicador rápido OTA (Web + Respaldo Offline APK + Novedades)
 # No borra datos, no toca D1 ni localStorage. Solo actualiza buildId, changelog, assets y despliega.
 param(
   [string]$VersionName = "3.6.0-mesa",

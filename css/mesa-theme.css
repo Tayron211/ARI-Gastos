@@ -1677,6 +1677,47 @@ body {
   white-space: nowrap;
 }
 
+/* Cartera Soles/Euros clean 3-button middle row + labeled management strip */
+.portfolio-mid-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.portfolio-mid-actions.is-complete {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.portfolio-mid-actions .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 6px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portfolio-util-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.portfolio-util-actions .btn {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
 .btn-secondary,
 .btn-glass-light,
 [data-theme="light"] .btn-secondary,

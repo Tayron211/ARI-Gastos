@@ -907,38 +907,39 @@ const LoansModule = {
               </div>
             `}
 
-            <div class="obligation-secondary-actions">
-              <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
-                ${!isComplete ? `
-                  <button class="btn btn-secondary btn-sm" onclick="LoansModule.openAmortizeModal('${item.id}')" title="Abonar otro monto">
-                    <span>Abonar</span>
-                  </button>
-                ` : ''}
-                <button class="btn btn-ghost btn-sm" onclick="LoansModule.openScheduleModal('${item.id}')">
-                  ${Utils.icon('calendar', 13)}
-                  <span>Cronograma</span>
+            <div class="portfolio-mid-actions ${isComplete ? 'is-complete' : ''}">
+              ${!isComplete ? `
+                <button type="button" class="btn btn-secondary btn-sm" onclick="LoansModule.openAmortizeModal('${item.id}')" title="Abonar otro monto">
+                  <span>Abonar</span>
                 </button>
-                <button class="btn btn-ghost btn-sm" onclick="LoansModule.openHistoryModal('${item.id}')">
-                  ${Utils.icon('receipt', 13)}
-                  <span>Historial (${historyCount})</span>
-                </button>
-              </div>
+              ` : ''}
+              <button type="button" class="btn btn-secondary btn-sm" onclick="LoansModule.openScheduleModal('${item.id}')">
+                ${Utils.icon('calendar', 13)}
+                <span>Cronograma</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="LoansModule.openHistoryModal('${item.id}')">
+                ${Utils.icon('receipt', 13)}
+                <span>Historial (${historyCount})</span>
+              </button>
+            </div>
 
-              <div style="display: flex; gap: 4px; align-items: center; margin-left: auto;">
-                ${(item.paidInstallments > 0 || item.interestOnlyCount > 0) && !isComplete ? `
-                  <button class="btn btn-secondary btn-icon btn-sm" onclick="LoansModule.undoPayInstallment('${item.id}')" title="Deshacer último cobro">
-                    ${Utils.icon('repeat', 13)}
-                  </button>
-                ` : ''}
-                ${!isComplete ? `
-                  <button class="btn btn-ghost btn-icon btn-sm" title="Editar Préstamo" onclick="LoansModule.openEditModal('${item.id}')">
-                    ${Utils.icon('edit', 14)}
-                  </button>
-                ` : ''}
-                <button class="btn btn-danger-ghost btn-icon btn-sm" title="Eliminar Préstamo" onclick="LoansModule.deleteLoan('${item.id}')">
-                  ${Utils.icon('trash', 14)}
+            <div class="portfolio-util-actions">
+              ${(item.paidInstallments > 0 || item.interestOnlyCount > 0) && !isComplete ? `
+                <button type="button" class="btn btn-ghost btn-sm" onclick="LoansModule.undoPayInstallment('${item.id}')" title="Revertir último cobro">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l-4-4 4-4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11a4 4 0 110 8h-1"/></svg>
+                  <span>Deshacer</span>
                 </button>
-              </div>
+              ` : ''}
+              ${!isComplete ? `
+                <button type="button" class="btn btn-ghost btn-sm" title="Editar Préstamo" onclick="LoansModule.openEditModal('${item.id}')">
+                  ${Utils.icon('edit', 13)}
+                  <span>Editar</span>
+                </button>
+              ` : ''}
+              <button type="button" class="btn btn-danger-ghost btn-sm" title="Eliminar Préstamo" onclick="LoansModule.deleteLoan('${item.id}')">
+                ${Utils.icon('trash', 13)}
+                <span>Eliminar</span>
+              </button>
             </div>
           </div>
         </div>
