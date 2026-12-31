@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Corregido el contador del badge de Gastos en la barra lateral al abrir cualquier vista"
+                      "Splash screen 60fps real con sprites pre-renderizados (cero fillText/setLineDash/tessellation por frame)"
                   ],
-    "versionName":  "3.9.7-mesa",
-    "buildId":  "20261231-101631",
-    "notes":  "Corregido el contador del badge de Gastos en la barra lateral al abrir cualquier vista",
+    "versionName":  "3.9.8-mesa",
+    "buildId":  "20261231-101913",
+    "notes":  "Splash screen 60fps real con sprites pre-renderizados (cero fillText/setLineDash/tessellation por frame)",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T10:16:31.5895456-05:00"
+    "updatedAt":  "2026-12-31T10:19:13.3257629-05:00"
 }
