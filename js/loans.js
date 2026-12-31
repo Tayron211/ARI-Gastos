@@ -135,11 +135,10 @@ const LoansModule = {
     const instAmountInput = document.getElementById('loan-installment-amount');
     const customIntPayInput = document.getElementById('loan-custom-interest-payment');
 
-    const syncSuggestedInterestInput = (interestTotal, cuotas, freq) => {
+    const syncSuggestedInterestInput = (interestTotal) => {
       if (!customIntPayInput || customIntPayInput.dataset.manual === 'true') return;
       if (interestTotal > 0) {
-        const suggested = (freq === 'monthly' && cuotas <= 12) ? (interestTotal / cuotas) : interestTotal;
-        customIntPayInput.value = suggested.toFixed(2);
+        customIntPayInput.value = Number(interestTotal).toFixed(2);
       }
     };
 
@@ -329,23 +328,34 @@ const LoansModule = {
   },
 
   /**
-   * Calcula cuánto es el interés sugerido para un préstamo cuando el deudor paga "Solo Intereses"
+   * Calcula cuánto es el interés exacto para un préstamo cuando el deudor paga "Solo Intereses"
+   * (Ej. 20% de S/ 400 = S/ 80.00, sin dividir jamás entre el número de cuotas)
    */
   getSuggestedInterestAmount(loan) {
     if (!loan) return 0;
-    if (Number(loan.customInterestPayment) > 0) {
-      return Number(Number(loan.customInterestPayment).toFixed(2));
-    }
-    const totalInt = Number(loan.interestAmount) || 0;
-    const principal = Number(loan.principalAmount) || Number(loan.totalAmount) || 0;
+    const principal = Number(loan.principalAmount) || 0;
+    const rate = Number(loan.interestRate) || 0;
     const cuotas = Number(loan.totalInstallments) || 1;
-    if (totalInt > 0) {
-      if (loan.frequency === 'monthly' && cuotas <= 12) {
-        return Number((totalInt / cuotas).toFixed(2));
+    const exactInterest = (principal > 0 && rate > 0)
+      ? Number((principal * (rate / 100)).toFixed(2))
+      : (Number(loan.interestAmount) > 0 ? Number(Number(loan.interestAmount).toFixed(2)) : 0);
+
+    const customInt = Number(loan.customInterestPayment) || 0;
+    if (customInt > 0) {
+      // Auto-corregir si un préstamo anterior guardó el valor dividido erróneamente (totalInt / cuotas)
+      const legacyBugVal = (loan.frequency === 'monthly' && cuotas > 1 && cuotas <= 12 && exactInterest > 0)
+        ? Number((exactInterest / cuotas).toFixed(2))
+        : -1;
+      if (legacyBugVal > 0 && Math.abs(customInt - legacyBugVal) < 0.05) {
+        return exactInterest;
       }
-      return Number(totalInt.toFixed(2));
+      return Number(customInt.toFixed(2));
     }
-    return Number((principal * 0.10).toFixed(2));
+
+    if (exactInterest > 0) {
+      return exactInterest;
+    }
+    return Number(((principal || Number(loan.totalAmount) || 0) * 0.10).toFixed(2));
   },
 
   /**
@@ -925,13 +935,13 @@ const LoansModule = {
 
             <div class="portfolio-util-actions">
               ${(item.paidInstallments > 0 || item.interestOnlyCount > 0) && !isComplete ? `
-                <button type="button" class="btn btn-ghost btn-sm" onclick="LoansModule.undoPayInstallment('${item.id}')" title="Revertir último cobro">
+                <button type="button" class="btn btn-util-undo btn-sm" onclick="LoansModule.undoPayInstallment('${item.id}')" title="Revertir último cobro">
                   <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l-4-4 4-4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11a4 4 0 110 8h-1"/></svg>
                   <span>Deshacer</span>
                 </button>
               ` : ''}
               ${!isComplete ? `
-                <button type="button" class="btn btn-ghost btn-sm" title="Editar Préstamo" onclick="LoansModule.openEditModal('${item.id}')">
+                <button type="button" class="btn btn-util-edit btn-sm" title="Editar Préstamo" onclick="LoansModule.openEditModal('${item.id}')">
                   ${Utils.icon('edit', 13)}
                   <span>Editar</span>
                 </button>

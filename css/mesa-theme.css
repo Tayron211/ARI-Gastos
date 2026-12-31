@@ -1715,7 +1715,40 @@ body {
   min-height: 32px;
   padding: 5px 8px;
   font-size: 0.74rem;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.portfolio-util-actions .btn-util-undo {
+  background: rgba(245, 185, 91, 0.12) !important;
+  border: 1px solid rgba(245, 185, 91, 0.32) !important;
+  color: var(--text-amber) !important;
+}
+
+.portfolio-util-actions .btn-util-undo:hover {
+  background: rgba(245, 185, 91, 0.2) !important;
+}
+
+[data-theme="light"] .portfolio-util-actions .btn-util-undo {
+  background: rgba(180, 83, 9, 0.08) !important;
+  border-color: rgba(180, 83, 9, 0.26) !important;
+  color: #b45309 !important;
+}
+
+.portfolio-util-actions .btn-util-edit {
+  background: var(--accent-soft) !important;
+  border: 1px solid var(--border-aqua) !important;
+  color: var(--text-aqua) !important;
+}
+
+.portfolio-util-actions .btn-util-edit:hover {
+  background: rgba(105, 133, 209, 0.22) !important;
+}
+
+[data-theme="light"] .portfolio-util-actions .btn-util-edit {
+  background: rgba(37, 54, 99, 0.08) !important;
+  border-color: rgba(37, 54, 99, 0.24) !important;
+  color: #253663 !important;
 }
 
 .btn-secondary,

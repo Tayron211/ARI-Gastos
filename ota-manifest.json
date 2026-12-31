@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Tarjetas de Cartera Soles/Euros cuadradas y botones Deshacer / Editar / Eliminar con etiquetas claras"
+                      "Cálculo exacto de Solo Interés (sin dividir entre cuotas) y botones Deshacer/Editar coloreados en Cartera"
                   ],
-    "versionName":  "3.9.0-mesa",
-    "buildId":  "20261231-004821",
-    "notes":  "Tarjetas de Cartera Soles/Euros cuadradas y botones Deshacer / Editar / Eliminar con etiquetas claras",
+    "versionName":  "3.9.1-mesa",
+    "buildId":  "20261231-005239",
+    "notes":  "Cálculo exacto de Solo Interés (sin dividir entre cuotas) y botones Deshacer/Editar coloreados en Cartera",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T00:48:21.7428410-05:00"
+    "updatedAt":  "2026-12-31T00:52:39.9106854-05:00"
 }
