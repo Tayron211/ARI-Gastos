@@ -3,7 +3,7 @@
  * Progressive Web App Offline & Asset Caching Engine
  */
 
-const CACHE_NAME = 'ari-control-v4.0.0-mesa';
+const CACHE_NAME = 'ari-control-v4.0.1-mesa';
 
 const PRECACHE_ASSETS = [
   './',
@@ -109,26 +109,42 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy B: App Shell & Local Assets -> Stale-While-Revalidate (instant 0ms startup from cache + silent background update; OTA manifest stays pure Network-Only)
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const networkFetch = fetch(request)
+  // Strategy B1: HTML Navigations -> Network-First (never serve redirected cached responses, preventing Chrome ERR_FAILED on /index.html -> /)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const copy = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return networkResponse;
         })
         .catch(() => {
-          if (cachedResponse) return cachedResponse;
-          if (request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return null;
-        });
+          return caches.match('./index.html').then((cached) => {
+            if (cached && !cached.redirected) return cached;
+            return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+          });
+        })
+    );
+    return;
+  }
 
-      return cachedResponse || networkFetch;
+  // Strategy B2: Static Assets (CSS, JS, SVG, PNG, Fonts) -> Stale-While-Revalidate (instant 0ms from cache + background refresh)
+  event.respondWith(
+    caches.match(request).then((cachedResponse) => {
+      const validCached = (cachedResponse && !cachedResponse.redirected) ? cachedResponse : null;
+      const networkFetch = fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => validCached || new Response('', { status: 504 }));
+
+      return validCached || networkFetch;
     })
   );
 });

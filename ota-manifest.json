@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Dashboard Opción 1: Dona con centro vivo + barras horizontales con montos exactos y resumen"
+                      "Corregido ERR_FAILED en Chrome al navegar a /index.html (Service Worker no cachea redirecciones)"
                   ],
-    "versionName":  "4.0.0-mesa",
-    "buildId":  "20261231-110136",
-    "notes":  "Dashboard Opción 1: Dona con centro vivo + barras horizontales con montos exactos y resumen",
+    "versionName":  "4.0.1-mesa",
+    "buildId":  "20261231-110539",
+    "notes":  "Corregido ERR_FAILED en Chrome al navegar a /index.html (Service Worker no cachea redirecciones)",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T11:01:36.5583441-05:00"
+    "updatedAt":  "2026-12-31T11:05:39.7510926-05:00"
 }
