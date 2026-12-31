@@ -1,10 +1,10 @@
 ﻿{
     "changelog":  [
-                      "Splash screen 60fps real con sprites pre-renderizados (cero fillText/setLineDash/tessellation por frame)"
+                      "Salida del splash screen fluida sin caída de frames al desintegrarse la A"
                   ],
-    "versionName":  "3.9.8-mesa",
-    "buildId":  "20261231-101913",
-    "notes":  "Splash screen 60fps real con sprites pre-renderizados (cero fillText/setLineDash/tessellation por frame)",
+    "versionName":  "3.9.9-mesa",
+    "buildId":  "20261231-102112",
+    "notes":  "Salida del splash screen fluida sin caída de frames al desintegrarse la A",
     "autoApplyWhenIdle":  false,
-    "updatedAt":  "2026-12-31T10:19:13.3257629-05:00"
+    "updatedAt":  "2026-12-31T10:21:12.1693373-05:00"
 }

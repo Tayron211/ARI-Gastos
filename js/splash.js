@@ -74,6 +74,7 @@
   let finished = false;
   let rafId = 0;
   let holdDispatched = false;
+  let appPrewarmed = false;
   function dispatchHoldOnce() {
     if (holdDispatched) return;
     holdDispatched = true;
@@ -305,19 +306,22 @@
       dispatchHoldOnce();
     }
 
+    // Pre-warm/rasterize app layers under the opaque splash at t=2.95s so exit at 3.95s has ZERO GPU spike
+    if (!appPrewarmed && t >= 2.95) {
+      appPrewarmed = true;
+      document.body.classList.remove('splash-active');
+    }
+
     const isExiting = t >= T_EXIT_START;
     const exitP = clamp((t - T_EXIT_START) / (T_END - T_EXIT_START), 0, 1);
     const fadeAll = 1 - easeInCubic(exitP);
 
     if (isExiting) {
-      if (splash.style.background !== 'transparent') {
-        splash.style.background = 'transparent';
-        document.body.classList.remove('splash-active');
-      }
-      ctx.clearRect(0, 0, W, H);
+      // Pure GPU compositor opacity fade on splash container (zero per-frame clearRect/alpha-blend overdraw!)
+      splash.style.opacity = fadeAll.toFixed(3);
     }
 
-    ctx.globalAlpha = fadeAll;
+    ctx.globalAlpha = 1;
 
     // 1. Cached gradient background + pre-baked aurora orb sprites
     ctx.fillStyle = cachedBgGrad;
@@ -332,7 +336,7 @@
     ctx.drawImage(orb2Canvas, ox2 - orb2Size * 0.5, oy2 - orb2Size * 0.5, orb2Size, orb2Size);
 
     // Pre-baked floating currency sprites (zero CPU fillText!)
-    const symFade = clamp(t * 0.6, 0, 1) * fadeAll;
+    const symFade = clamp(t * 0.6, 0, 1);
     if (symFade > 0.02) {
       ctx.globalAlpha = symFade;
       for (let i = 0; i < floatSyms.length; i++) {
@@ -341,7 +345,7 @@
         if (s.y < -40) s.y = H + 40;
         ctx.drawImage(s.sprite, s.x - 28, s.y - 28);
       }
-      ctx.globalAlpha = fadeAll;
+      ctx.globalAlpha = 1;
     }
 
     // Calibrated crosshair + pre-baked rotating dashed dial sprite (zero setLineDash tessellation!)
@@ -421,7 +425,7 @@
       }
 
       // Draw shards using pre-baked sprites + direct GPU fillRect (zero path tessellation!)
-      ctx.globalAlpha = clamp(t * 1.6, 0.08, 1) * shardVis * fadeAll;
+      ctx.globalAlpha = clamp(t * 1.6, 0.08, 1) * shardVis;
       for (let i = 0; i < shards.length; i++) {
         const s = shards[i];
         const e = s._e;
@@ -440,7 +444,7 @@
         }
       }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      ctx.globalAlpha = fadeAll;
+      ctx.globalAlpha = 1;
     }
 
     // 3. Twin elliptical shockwaves on lock
